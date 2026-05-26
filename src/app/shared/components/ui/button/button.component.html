@@ -1,0 +1,11 @@
+<button
+  [type]="type()"
+  [disabled]="disabled() || loading()"
+  [class]="getClasses()"
+  (click)="click.emit()"
+>
+  @if (loading()) {
+    <span class="spinner"></span>
+  }
+  <ng-content />
+</button>

@@ -1,0 +1,17 @@
+<div class="input-wrapper">
+  @if (label()) {
+    <label class="label">{{ label() }}</label>
+  }
+  <input
+    [type]="type()"
+    [placeholder]="placeholder()"
+    [value]="value"
+    [disabled]="_disabled"
+    [class]="getClasses()"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+  />
+  @if (error()) {
+    <span class="error-message">{{ error() }}</span>
+  }
+</div>
