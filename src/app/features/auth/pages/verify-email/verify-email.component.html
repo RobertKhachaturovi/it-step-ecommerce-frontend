@@ -1,0 +1,42 @@
+<div class="verify-email-container">
+  <div class="verify-email-background"></div>
+  <app-card class="verify-email-card">
+    <div class="verify-email-header">
+      <h1>Verify Email</h1>
+      <p>Enter the verification code sent to your email</p>
+    </div>
+    
+    <form [formGroup]="verifyForm" (ngSubmit)="onSubmit()" class="verify-email-form">
+      <app-input
+        formControlName="email"
+        type="email"
+        label="Email"
+        placeholder="Enter your email"
+        [error]="emailControl?.errors?.['required'] ? 'Email is required' : emailControl?.errors?.['email'] ? 'Invalid email format' : ''"
+      />
+      
+      <app-input
+        formControlName="code"
+        type="text"
+        label="Verification Code"
+        placeholder="Enter 6-digit code"
+        [error]="code?.errors?.['required'] ? 'Verification code is required' : code?.errors?.['minlength'] ? 'Code must be at least 6 characters' : ''"
+      />
+      
+      <app-button
+        type="submit"
+        variant="primary"
+        size="lg"
+        [fullWidth]="true"
+        [loading]="isLoading"
+        [disabled]="verifyForm.invalid || isLoading"
+      >
+        Verify Email
+      </app-button>
+    </form>
+    
+    <div class="verify-email-footer">
+      <p>Already verified? <a routerLink="/login">Sign in</a></p>
+    </div>
+  </app-card>
+</div>
