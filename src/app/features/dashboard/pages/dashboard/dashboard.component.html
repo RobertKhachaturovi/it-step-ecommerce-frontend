@@ -1,0 +1,36 @@
+<div class="dashboard-container">
+  <div class="dashboard-background"></div>
+  <div class="dashboard-content">
+    <app-card class="dashboard-card">
+      <div class="dashboard-header">
+        <h1>Welcome to Dashboard</h1>
+        <p>You are successfully authenticated!</p>
+      </div>
+      
+      <div class="dashboard-info">
+        <div class="info-item">
+          <span class="info-label">Authentication Status:</span>
+          <span class="info-value" [class.success]="isAuthenticated()">
+            {{ isAuthenticated() ? '✓ Authenticated' : '✗ Not Authenticated' }}
+          </span>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-label">Token:</span>
+          <span class="info-value token">{{ token ? 'Token present' : 'No token' }}</span>
+        </div>
+      </div>
+      
+      <div class="dashboard-actions">
+        <app-button
+          variant="danger"
+          size="lg"
+          [fullWidth]="true"
+          (click)="logout()"
+        >
+          Logout
+        </app-button>
+      </div>
+    </app-card>
+  </div>
+</div>
