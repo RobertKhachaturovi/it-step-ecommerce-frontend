@@ -11,7 +11,7 @@ import { TokenStorageService } from '../services/token-storage.service';
 export const authInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
   const tokenStorage = inject(TokenStorageService);
   const token = tokenStorage.getToken();
-  
+
   if (token) {
     request = request.clone({
       setHeaders: {

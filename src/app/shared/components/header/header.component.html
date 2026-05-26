@@ -1,0 +1,97 @@
+<header
+  class="header"
+  [class.header--scrolled]="isScrolled()"
+  [class.header--menu-open]="menuOpen()"
+>
+  <div class="header__container">
+    <a routerLink="/" class="header__logo" aria-label="BRAND home" (click)="closeMenu()">
+      BRAND
+    </a>
+
+    <nav class="header__nav" aria-label="Main navigation">
+      @for (link of currentLinks(); track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="is-active"
+          class="header__link"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="header__actions">
+      @if (isAuthenticated()) {
+        <button type="button" class="header__ghost-btn" (click)="logout()">
+          Sign Out
+        </button>
+      }
+
+      <a [routerLink]="ctaPath()" class="header__cta" (click)="closeMenu()">
+        {{ ctaLabel() }}
+      </a>
+
+      <button
+        type="button"
+        class="header__burger"
+        [class.is-active]="menuOpen()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-navigation"
+        aria-label="Toggle navigation menu"
+        (click)="toggleMenu()"
+      >
+        <span class="header__burger-line" aria-hidden="true"></span>
+        <span class="header__burger-line" aria-hidden="true"></span>
+        <span class="header__burger-line" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div
+    class="header__overlay"
+    [class.is-open]="menuOpen()"
+    (click)="closeMenu()"
+    aria-hidden="true"
+  ></div>
+
+  <nav
+    id="mobile-navigation"
+    class="header__mobile-panel"
+    [class.is-open]="menuOpen()"
+    aria-label="Mobile navigation"
+  >
+    <ul class="header__mobile-list">
+      @for (link of currentLinks(); track link.path; let i = $index) {
+        <li class="header__mobile-item" [style.--item-index]="i">
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            class="header__mobile-link"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+          >
+            {{ link.label }}
+          </a>
+        </li>
+      }
+
+      <li class="header__mobile-item header__mobile-item--cta" [style.--item-index]="currentLinks().length">
+        <a [routerLink]="ctaPath()" class="header__mobile-cta" (click)="closeMenu()">
+          {{ ctaLabel() }}
+        </a>
+      </li>
+
+      @if (isAuthenticated()) {
+        <li
+          class="header__mobile-item header__mobile-item--ghost"
+          [style.--item-index]="currentLinks().length + 1"
+        >
+          <button type="button" class="header__mobile-ghost" (click)="logout()">
+            Sign Out
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>

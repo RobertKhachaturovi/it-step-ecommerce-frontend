@@ -6,7 +6,7 @@ export const publicGuard: CanActivateFn = (route, state) => {
   const tokenStorage = inject(TokenStorageService);
   const router = inject(Router);
 
-  if (tokenStorage.isAuthenticated()) {
+  if (tokenStorage.hasValidSession()) {
     router.navigate(['/home']);
     return false;
   }

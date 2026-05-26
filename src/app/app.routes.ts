@@ -6,13 +6,13 @@ import { RegisterComponent } from './features/auth/pages/register/register.compo
 import { VerifyEmailComponent } from './features/auth/pages/verify-email/verify-email.component';
 import { ForgotPasswordComponent } from './features/auth/pages/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './features/auth/pages/reset-password/reset-password.component';
-import { DashboardComponent } from './features/dashboard/pages/dashboard/dashboard.component';
 import { HomeComponent } from './features/home/pages/home/home.component';
+import { ProfileComponent } from './features/profile/pages/profile/profile.component';
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: '/login',
+    redirectTo: '/home',
     pathMatch: 'full'
   },
   {
@@ -41,13 +41,13 @@ export const routes: Routes = [
     canActivate: [publicGuard]
   },
   {
-    path: 'dashboard',
-    component: DashboardComponent,
+    path: 'home',
+    component: HomeComponent,
     canActivate: [authGuard]
   },
   {
-    path: 'home',
-    component: HomeComponent,
+    path: 'profile',
+    component: ProfileComponent,
     canActivate: [authGuard]
   },
   {

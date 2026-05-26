@@ -39,6 +39,15 @@ export function parseAuthValue(value: unknown): ParsedAuthData | null {
   return null;
 }
 
+export function isJwtFormat(token: string | null | undefined): boolean {
+  if (!token || token === 'undefined' || token === 'null') {
+    return false;
+  }
+
+  const parts = token.split('.');
+  return parts.length === 3 && parts.every((part) => part.length > 0);
+}
+
 export function getJwtExpiration(token: string): string | null {
   try {
     const payload = token.split('.')[1];
