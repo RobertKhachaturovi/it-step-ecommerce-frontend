@@ -9,15 +9,23 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { TokenStorageService } from '../services/token-storage.service';
+
+const PUBLIC_AUTH_ROUTES = ['/login', '/register', '/verify-email', '/forgot-password', '/reset-password'];
 
 export const errorInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
   const router = inject(Router);
-  
+  const tokenStorage = inject(TokenStorageService);
+
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
-        // Token expired or invalid
-        router.navigate(['/login']);
+        tokenStorage.clear();
+
+        const isPublicAuthRoute = PUBLIC_AUTH_ROUTES.some((route) => router.url.startsWith(route));
+        if (!isPublicAuthRoute) {
+          router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        }
       }
       
       const errorMessage = getErrorMessage(error);
