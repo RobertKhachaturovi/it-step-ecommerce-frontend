@@ -1,0 +1,58 @@
+<div class="register-container">
+  <div class="register-background"></div>
+  <app-card class="register-card">
+    <div class="register-header">
+      <h1>Create Account</h1>
+      <p>Sign up to get started with your account</p>
+    </div>
+    
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+      <app-input
+        formControlName="fullName"
+        type="text"
+        label="Full Name"
+        placeholder="Enter your full name"
+        [error]="fullName?.errors?.['required'] ? 'Full name is required' : fullName?.errors?.['minlength'] ? 'Full name must be at least 2 characters' : ''"
+      />
+      
+      <app-input
+        formControlName="email"
+        type="email"
+        label="Email"
+        placeholder="Enter your email"
+        [error]="email?.errors?.['required'] ? 'Email is required' : email?.errors?.['email'] ? 'Invalid email format' : ''"
+      />
+      
+      <app-input
+        formControlName="password"
+        type="password"
+        label="Password"
+        placeholder="Enter your password"
+        [error]="password?.errors?.['required'] ? 'Password is required' : password?.errors?.['minlength'] ? 'Password must be at least 6 characters' : ''"
+      />
+      
+      <app-input
+        formControlName="confirmPassword"
+        type="password"
+        label="Confirm Password"
+        placeholder="Confirm your password"
+        [error]="confirmPassword?.errors?.['required'] ? 'Please confirm your password' : registerForm.errors?.['passwordMismatch'] ? 'Passwords do not match' : ''"
+      />
+      
+      <app-button
+        type="submit"
+        variant="primary"
+        size="lg"
+        [fullWidth]="true"
+        [loading]="isLoading"
+        [disabled]="registerForm.invalid || isLoading"
+      >
+        Create Account
+      </app-button>
+    </form>
+    
+    <div class="register-footer">
+      <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+    </div>
+  </app-card>
+</div>
