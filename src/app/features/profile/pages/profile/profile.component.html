@@ -1,0 +1,223 @@
+<div class="profile-page">
+  <div class="profile-page__glow" aria-hidden="true"></div>
+
+  @if (isLoading()) {
+    <div class="profile-page__loading">
+      <div class="profile-page__spinner" aria-hidden="true"></div>
+      <p>Loading your profile...</p>
+    </div>
+  } @else {
+    <div class="profile-page__content">
+      <!-- Hero Card -->
+      <section class="profile-hero">
+        <div class="profile-hero__avatar-wrap">
+          <div class="profile-hero__avatar" aria-hidden="true">
+            {{ avatarInitials() }}
+          </div>
+        </div>
+
+        <div class="profile-hero__info">
+          <span class="profile-hero__badge">Premium Member</span>
+          <h1>{{ displayName() }}</h1>
+          <p class="profile-hero__role">{{ displayRole() }}</p>
+          <p class="profile-hero__email">{{ displayEmail() }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="profile-hero__edit-btn"
+          (click)="setTab('account')"
+        >
+          Edit Profile
+        </button>
+      </section>
+
+      <!-- Tabs -->
+      <nav class="profile-tabs" aria-label="Profile sections">
+        @for (tab of tabs; track tab.id) {
+          <button
+            type="button"
+            class="profile-tabs__btn"
+            [class.is-active]="activeTab() === tab.id"
+            (click)="setTab(tab.id)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </nav>
+
+      <!-- Tab Panels -->
+      <div class="profile-panel">
+        @switch (activeTab()) {
+          @case ('account') {
+            <form
+              class="profile-form"
+              [formGroup]="profileForm"
+              (ngSubmit)="saveProfile()"
+            >
+              <div class="profile-form__grid">
+                <div class="profile-field">
+                  <label for="fullName">Full Name</label>
+                  <input
+                    id="fullName"
+                    type="text"
+                    formControlName="fullName"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                  />
+                  @if (profileForm.get('fullName')?.touched && profileForm.get('fullName')?.invalid) {
+                    <span class="profile-field__error">Full name is required (min 2 characters)</span>
+                  }
+                </div>
+
+                <div class="profile-field">
+                  <label for="email">Email Address</label>
+                  <input
+                    id="email"
+                    type="email"
+                    formControlName="email"
+                    placeholder="Email"
+                    autocomplete="email"
+                  />
+                  <span class="profile-field__hint">Email cannot be changed</span>
+                </div>
+              </div>
+
+              <div class="profile-form__actions">
+                <button
+                  type="button"
+                  class="profile-btn profile-btn--ghost"
+                  (click)="cancelProfileEdit()"
+                  [disabled]="isSavingProfile()"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="profile-btn profile-btn--gold"
+                  [disabled]="profileForm.invalid || isSavingProfile()"
+                >
+                  {{ isSavingProfile() ? 'Saving...' : 'Save Changes' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @case ('security') {
+            <form
+              class="profile-form"
+              [formGroup]="passwordForm"
+              (ngSubmit)="changePassword()"
+            >
+              <p class="profile-form__intro">
+                Update your password to keep your account secure. Use at least 6 characters.
+              </p>
+
+              <div class="profile-form__grid profile-form__grid--single">
+                <div class="profile-field">
+                  <label for="oldPassword">Current Password</label>
+                  <input
+                    id="oldPassword"
+                    type="password"
+                    formControlName="oldPassword"
+                    placeholder="Enter current password"
+                    autocomplete="current-password"
+                  />
+                </div>
+
+                <div class="profile-field">
+                  <label for="newPassword">New Password</label>
+                  <input
+                    id="newPassword"
+                    type="password"
+                    formControlName="newPassword"
+                    placeholder="Enter new password"
+                    autocomplete="new-password"
+                  />
+                </div>
+
+                <div class="profile-field">
+                  <label for="confirmPassword">Confirm New Password</label>
+                  <input
+                    id="confirmPassword"
+                    type="password"
+                    formControlName="confirmPassword"
+                    placeholder="Confirm new password"
+                    autocomplete="new-password"
+                  />
+                  @if (passwordForm.errors?.['passwordMismatch'] && passwordForm.get('confirmPassword')?.touched) {
+                    <span class="profile-field__error">Passwords do not match</span>
+                  }
+                </div>
+              </div>
+
+              <div class="profile-form__actions">
+                <button
+                  type="button"
+                  class="profile-btn profile-btn--ghost"
+                  (click)="cancelPasswordEdit()"
+                  [disabled]="isSavingPassword()"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="profile-btn profile-btn--gold"
+                  [disabled]="passwordForm.invalid || isSavingPassword()"
+                >
+                  {{ isSavingPassword() ? 'Updating...' : 'Update Password' }}
+                </button>
+              </div>
+
+              <div class="profile-danger">
+                <h3>Danger Zone</h3>
+                <p>Permanently delete your account and all associated data.</p>
+                <button
+                  type="button"
+                  class="profile-btn profile-btn--danger"
+                  (click)="deleteAccount()"
+                  [disabled]="isDeleting()"
+                >
+                  {{ isDeleting() ? 'Deleting...' : 'Delete Account' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @case ('activity') {
+            <div class="profile-activity">
+              <div class="profile-activity__item">
+                <span class="profile-activity__label">Account Status</span>
+                <span class="profile-activity__value profile-activity__value--gold">
+                  {{ isVerified() ? 'Verified' : 'Pending Verification' }}
+                </span>
+              </div>
+
+              <div class="profile-activity__item">
+                <span class="profile-activity__label">Email</span>
+                <span class="profile-activity__value">{{ displayEmail() }}</span>
+              </div>
+
+              <div class="profile-activity__item">
+                <span class="profile-activity__label">Member ID</span>
+                <span class="profile-activity__value">
+                  #{{ profile()?.id ?? '—' }}
+                </span>
+              </div>
+
+              <div class="profile-activity__item">
+                <span class="profile-activity__label">Role</span>
+                <span class="profile-activity__value">{{ displayRole() }}</span>
+              </div>
+
+              <div class="profile-activity__empty">
+                <p>Your recent account activity will appear here.</p>
+                <span class="profile-activity__muted">No additional events logged yet.</span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

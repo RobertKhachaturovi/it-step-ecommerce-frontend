@@ -1,0 +1,480 @@
+// Dark Luxury — Profile Page
+$luxury-bg: #0a0a12;
+$luxury-card: rgba(20, 20, 32, 0.6);
+$luxury-text: rgba(255, 255, 255, 0.85);
+$luxury-muted: rgba(255, 255, 255, 0.4);
+$luxury-gold: #c9a84c;
+$luxury-gold-hover: #e8c97a;
+$luxury-border: rgba(255, 255, 255, 0.08);
+$luxury-input-border: rgba(255, 255, 255, 0.06);
+$luxury-ease: cubic-bezier(0.4, 0, 0.2, 1);
+$luxury-ease-lift: cubic-bezier(0.22, 1, 0.36, 1);
+
+.profile-page {
+  position: relative;
+  min-height: calc(100vh - var(--header-height, 5rem));
+  padding: 1.5rem 1.5rem 4rem;
+  background: $luxury-bg;
+  overflow: hidden;
+
+  &__glow {
+    position: absolute;
+    top: -10%;
+    right: -15%;
+    width: 55%;
+    height: 50%;
+    background: radial-gradient(circle, rgba(201, 168, 76, 0.09), transparent 65%);
+    pointer-events: none;
+  }
+
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    min-height: 50vh;
+    color: $luxury-muted;
+    animation: profileFadeUp 0.6s $luxury-ease-lift both;
+  }
+
+  &__spinner {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid rgba(201, 168, 76, 0.2);
+    border-top-color: $luxury-gold;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  &__content {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+    animation: profileFadeUp 0.75s $luxury-ease-lift both;
+  }
+}
+
+// Hero Card
+.profile-hero {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 2rem 2.25rem;
+  margin-bottom: 2rem;
+  background: $luxury-card;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid $luxury-border;
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+
+  &__avatar-wrap {
+    flex-shrink: 0;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 50%;
+    border: 2px solid $luxury-gold;
+    background: linear-gradient(145deg, rgba(201, 168, 76, 0.15), rgba(10, 10, 18, 0.9));
+    color: $luxury-gold-hover;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 32px rgba(201, 168, 76, 0.2);
+  }
+
+  &__info {
+    min-width: 0;
+
+    h1 {
+      margin: 0.35rem 0 0.25rem;
+      color: $luxury-text;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 168, 76, 0.35);
+    background: rgba(201, 168, 76, 0.1);
+    color: $luxury-gold;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  &__role {
+    margin: 0;
+    color: $luxury-muted;
+    font-size: 0.9375rem;
+    letter-spacing: 0.04em;
+    text-transform: capitalize;
+  }
+
+  &__email {
+    margin: 0.35rem 0 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.875rem;
+  }
+
+  &__edit-btn {
+    flex-shrink: 0;
+    padding: 0.65rem 1.25rem;
+    border: 1px solid rgba(201, 168, 76, 0.4);
+    border-radius: 999px;
+    background: transparent;
+    color: $luxury-gold;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      color 0.3s $luxury-ease,
+      border-color 0.3s $luxury-ease,
+      background 0.3s $luxury-ease,
+      transform 0.2s $luxury-ease;
+
+    &:hover {
+      color: $luxury-gold-hover;
+      border-color: $luxury-gold-hover;
+      background: rgba(201, 168, 76, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 1.75rem 1.5rem;
+
+    &__avatar-wrap {
+      justify-self: center;
+    }
+
+    &__edit-btn {
+      justify-self: center;
+      width: 100%;
+      max-width: 16rem;
+    }
+  }
+}
+
+// Tabs
+.profile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid $luxury-border;
+
+  &__btn {
+    position: relative;
+    padding: 0.75rem 0;
+    border: none;
+    background: transparent;
+    color: $luxury-muted;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.3s $luxury-ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, $luxury-gold, transparent);
+      transition: width 0.4s $luxury-ease-lift;
+    }
+
+    &:hover {
+      color: $luxury-text;
+    }
+
+    &.is-active {
+      color: $luxury-gold-hover;
+      text-shadow: 0 0 20px rgba(232, 201, 122, 0.25);
+
+      &::after {
+        width: 100%;
+      }
+    }
+  }
+}
+
+// Panel
+.profile-panel {
+  padding: 2rem 2.25rem;
+  background: $luxury-card;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid $luxury-border;
+  border-radius: 1.25rem;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+
+  @media (max-width: 768px) {
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+// Form
+.profile-form {
+  &__intro {
+    margin: 0 0 1.75rem;
+    color: $luxury-muted;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+
+    &--single {
+      grid-template-columns: 1fr;
+      max-width: 28rem;
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: flex-end;
+  }
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    color: $luxury-text;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid $luxury-input-border;
+    border-radius: 0.625rem;
+    background: rgba(8, 8, 14, 0.65);
+    color: $luxury-text;
+    font-size: 0.9375rem;
+    transition:
+      border-color 0.3s $luxury-ease,
+      box-shadow 0.3s $luxury-ease,
+      background 0.3s $luxury-ease;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $luxury-gold;
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15);
+      background: rgba(12, 12, 20, 0.85);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      color: $luxury-muted;
+    }
+  }
+
+  &__hint {
+    color: $luxury-muted;
+    font-size: 0.75rem;
+  }
+
+  &__error {
+    color: #f87171;
+    font-size: 0.75rem;
+  }
+}
+
+// Buttons
+.profile-btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.3s $luxury-ease,
+    color 0.3s $luxury-ease,
+    border-color 0.3s $luxury-ease,
+    transform 0.2s $luxury-ease,
+    box-shadow 0.3s $luxury-ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--gold {
+    border: none;
+    background: $luxury-gold;
+    color: $luxury-bg;
+
+    &:hover:not(:disabled) {
+      background: $luxury-gold-hover;
+      box-shadow: 0 8px 28px rgba(201, 168, 76, 0.3);
+    }
+  }
+
+  &--ghost {
+    border: 1px solid transparent;
+    background: transparent;
+    color: $luxury-muted;
+
+    &:hover:not(:disabled) {
+      color: $luxury-text;
+      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+    }
+  }
+
+  &--danger {
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.08);
+    color: #fca5a5;
+
+    &:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.15);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+  }
+}
+
+// Danger zone
+.profile-danger {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid $luxury-border;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    color: $luxury-text;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 1.25rem;
+    color: $luxury-muted;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+// Activity
+.profile-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  &__item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  &__label {
+    color: $luxury-muted;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__value {
+    color: $luxury-text;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: right;
+
+    &--gold {
+      color: $luxury-gold-hover;
+    }
+  }
+
+  &__empty {
+    margin-top: 2rem;
+    padding: 2rem;
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    text-align: center;
+
+    p {
+      margin: 0 0 0.35rem;
+      color: $luxury-text;
+      font-size: 0.9375rem;
+    }
+  }
+
+  &__muted {
+    color: $luxury-muted;
+    font-size: 0.8125rem;
+  }
+}
+
+@keyframes profileFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
