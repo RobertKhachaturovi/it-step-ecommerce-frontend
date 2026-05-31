@@ -1,0 +1,49 @@
+<section class="brands-strip" aria-label="Featured brands">
+  <div class="brands-strip__inner">
+    <div class="brands-strip__header">
+      <span class="brands-strip__dot"></span>
+      <h2>Brands</h2>
+    </div>
+
+    <ng-container *ngIf="vm$ | async as vm">
+      <div *ngIf="vm.loading" class="brands-strip__state brands-strip__state--loading">
+        Loading brands...
+      </div>
+
+      <div *ngIf="!vm.loading && vm.error" class="brands-strip__state brands-strip__state--error">
+        {{ vm.error }}
+      </div>
+
+      <div *ngIf="!vm.loading && !vm.error && vm.brands.length" class="brands-strip__carousel">
+        <div class="brands-strip__track">
+          <ng-container *ngFor="let loop of [0, 1]">
+            <article
+              class="brands-strip__brand"
+              *ngFor="let brand of vm.brands; trackBy: trackByBrandId">
+              <div class="brands-strip__logo">
+                <img
+                  *ngIf="brand.logoUrl; else placeholder"
+                  [src]="brand.logoUrl"
+                  [alt]="brand.name + ' logo'"
+                  loading="lazy"
+                  decoding="async" />
+
+                <ng-template #placeholder>
+                  <span>{{ getInitials(brand.name) }}</span>
+                </ng-template>
+              </div>
+
+              <div class="brands-strip__meta">
+                <h3>{{ brand.name }}</h3>
+              </div>
+            </article>
+          </ng-container>
+        </div>
+      </div>
+
+      <div *ngIf="!vm.loading && !vm.error && !vm.brands.length" class="brands-strip__state">
+        No brands found.
+      </div>
+    </ng-container>
+  </div>
+</section>

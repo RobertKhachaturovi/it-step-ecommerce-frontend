@@ -1,4 +1,13 @@
-<div class="home-container">
-  <h1>Welcome Home!</h1>
-  <p>Your email has been verified successfully.</p>
-</div>
+<app-hero-section />
+
+@defer (on viewport) {
+  <app-brands-strip />
+} @placeholder {
+  <div class="home-defer-placeholder" aria-hidden="true"></div>
+}
+
+@defer (on viewport) {
+  <app-top-rated-products />
+} @placeholder {
+  <div class="home-defer-placeholder home-defer-placeholder--tall" aria-hidden="true"></div>
+}
