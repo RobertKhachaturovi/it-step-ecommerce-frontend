@@ -1,0 +1,136 @@
+<section class="reviews-section">
+
+  <!-- Header -->
+  <div class="reviews-header">
+    <div class="reviews-eyebrow">
+      <span class="reviews-eyebrow-line"></span>
+      Reviews
+    </div>
+    
+    <div class="reviews-summary">
+      <div class="reviews-stars">
+        @for (star of starArray(); track $index) {
+        <span class="reviews-star" [class.half]="star === 0.5" [class.empty]="star === 0">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <polygon class="star-bg"
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            <polygon class="star-fill"
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+        </span>
+        }
+      </div>
+      <span class="reviews-rating-score">{{ averageRating() }}</span>
+      <span class="reviews-count">({{ reviewsCount() }} reviews)</span>
+    </div>
+  </div>
+
+  <!-- Add Review Button -->
+  <button class="reviews-add-btn" (click)="toggleForm()">
+    {{ showForm() ? 'Cancel' : 'Write a Review' }}
+  </button>
+
+  <!-- Review Form -->
+  @if (showForm()) {
+  <div class="reviews-form">
+    <div class="reviews-form-rating">
+      <span class="reviews-form-label">Rating</span>
+      <div class="reviews-form-stars">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+        <button class="reviews-form-star" [class.active]="newRating() >= i" (click)="setRating(i)" [attr.aria-label]="i + ' stars'">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <polygon class="star-bg"
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            <polygon class="star-fill"
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+        </button>
+        }
+      </div>
+    </div>
+
+    <div class="reviews-form-comment">
+      <span class="reviews-form-label">Your Review</span>
+      <textarea
+        class="reviews-form-textarea"
+        [ngModel]="newComment()"
+        (ngModelChange)="newComment.set($event)"
+        [attr.maxlength]="maxCommentLength"
+        placeholder="Share your experience with this product (min. 10 characters)..."
+        rows="4"
+      ></textarea>
+      <span
+        class="reviews-form-hint"
+        [class.reviews-form-hint--warn]="commentLength() > 0 && commentLength() < minCommentLength"
+      >
+        {{ commentLength() }} / {{ maxCommentLength }}
+        @if (commentLength() > 0 && commentLength() < minCommentLength) {
+          — at least {{ minCommentLength }} characters required
+        }
+      </span>
+    </div>
+
+    <button
+      class="reviews-submit-btn"
+      (click)="submitReview()"
+      [disabled]="submitting() || commentLength() < minCommentLength"
+    >
+      {{ submitting() ? 'Submitting...' : 'Submit Review' }}
+    </button>
+  </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+  <div class="reviews-loading">
+    <div class="reviews-spinner"></div>
+    <span>Loading reviews...</span>
+  </div>
+  }
+
+  <!-- Error -->
+  @else if (error()) {
+  <div class="reviews-error">
+    <p>{{ error() }}</p>
+    <button class="reviews-retry-btn" (click)="loadReviews()">Retry</button>
+  </div>
+  }
+
+  <!-- Reviews List -->
+  @else if (reviews().length === 0) {
+  <div class="reviews-empty">
+    <p>No reviews yet. Be the first to review this product!</p>
+  </div>
+  }
+
+  @else {
+  <div class="reviews-list">
+    @for (review of reviews(); track review.id) {
+    <div class="review-item">
+      <div class="review-header">
+        <div class="review-author">{{ review.userName }}</div>
+        <div class="review-date">{{ review.createdAt | date:'mediumDate' }}</div>
+      </div>
+
+      <div class="review-rating">
+        @for (star of getStarArrayForRating(review.rating); track $index) {
+        <span class="review-star" [class.half]="star === 0.5" [class.empty]="star === 0">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <polygon class="star-bg"
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            <polygon class="star-fill"
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+        </span>
+        }
+      </div>
+
+      <p class="review-comment">{{ review.comment }}</p>
+
+      <button class="review-delete-btn" (click)="deleteReview(review.id)">Delete</button>
+    </div>
+    }
+  </div>
+  }
+
+</section>
