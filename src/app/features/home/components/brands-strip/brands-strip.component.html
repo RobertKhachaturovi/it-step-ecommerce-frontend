@@ -1,0 +1,50 @@
+<section class="brands-strip" aria-label="Featured brands">
+  <div class="brands-strip__inner">
+    <div class="brands-strip__header">
+      <span class="brands-strip__label">Brands</span>
+      <h2 class="brands-strip__title">Our Premium Brands</h2>
+      <p class="brands-strip__subtitle">
+        Discover the labels behind our collection. This section shows partner brands in real time.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <div class="brands-strip__loading" aria-busy="true">
+        @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
+          <span class="brands-strip__skeleton"></span>
+        }
+      </div>
+    } @else if (error()) {
+      <div class="brands-strip__error">
+        <p>{{ error() }}</p>
+        <button type="button" (click)="retry()">Retry</button>
+      </div>
+    } @else if (brands().length > 0) {
+      <div class="brands-strip__marquee">
+        <div class="brands-strip__rail">
+          <div class="brands-strip__track">
+            @for (brand of loopBrands(); track trackByIndex($index)) {
+              <article class="brands-strip__card">
+                <div class="brands-strip__logo-wrap">
+                  @if (brand.logoUrl) {
+                    <img
+                      [src]="brand.logoUrl"
+                      [alt]="brand.name + ' logo'"
+                      width="36"
+                      height="36"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  } @else {
+                    <span class="brands-strip__initials">{{ brand.name | brandInitials }}</span>
+                  }
+                </div>
+                <p class="brands-strip__name">{{ brand.name }}</p>
+              </article>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>
