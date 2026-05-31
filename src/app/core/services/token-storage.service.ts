@@ -6,6 +6,8 @@ import { getJwtExpiration, isJwtFormat } from '../utils/auth-response.util';
   providedIn: 'root'
 })
 export class TokenStorageService {
+  private static readonly EXPIRY_LEEWAY_MS = 60_000;
+
   private readonly TOKEN_KEY = 'auth_token';
   private readonly REFRESH_TOKEN_KEY = 'refresh_token';
   private readonly EXPIRATION_KEY = 'token_expiration';
@@ -22,7 +24,6 @@ export class TokenStorageService {
 
   constructor() {
     this.restoreSession();
-    this.checkTokenExpiration();
   }
 
   restoreSession(): void {
@@ -72,14 +73,16 @@ export class TokenStorageService {
   }
 
   saveToken(token: string): void {
-    if (!isJwtFormat(token)) {
+    const normalized = token.trim().replace(/^Bearer\s+/i, '');
+    if (!isJwtFormat(normalized)) {
       return;
     }
 
-    localStorage.setItem(this.TOKEN_KEY, token);
-    this._token.set(token);
+    localStorage.setItem(this.TOKEN_KEY, normalized);
+    this._token.set(normalized);
+    this._initialized = true;
 
-    const expiration = getJwtExpiration(token);
+    const expiration = getJwtExpiration(normalized);
     if (expiration) {
       this.saveExpiration(expiration);
     }
@@ -95,18 +98,48 @@ export class TokenStorageService {
     this._expiration.set(expiration);
   }
 
-  saveAuthData(token: string, refreshToken?: string | null, expiration?: string | null): void {
+  saveAuthData(token: string, refreshToken?: string | null, expiration?: string | null): boolean {
     this.saveToken(token);
+    if (!isJwtFormat(this._token())) {
+      return false;
+    }
+
     if (refreshToken) {
       this.saveRefreshToken(refreshToken);
     }
     if (expiration) {
       this.saveExpiration(expiration);
     }
+
+    return true;
   }
 
   getToken(): string | null {
     return this.hasValidSession() ? this._token() : null;
+  }
+
+  /** Resolves bearer token for HTTP requests (signal + localStorage fallback). */
+  getBearerToken(): string | null {
+    const fromSignal = this._token();
+    if (isJwtFormat(fromSignal) && !this.isTokenExpired()) {
+      return fromSignal!;
+    }
+
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    const stored = localStorage.getItem(this.TOKEN_KEY);
+    if (!isJwtFormat(stored)) {
+      return null;
+    }
+
+    if (this.isTokenExpiredFor(stored)) {
+      return null;
+    }
+
+    this._token.set(stored);
+    return stored;
   }
 
   getRefreshToken(): string | null {
@@ -131,7 +164,11 @@ export class TokenStorageService {
       return true;
     }
 
-    const expiration = this.getEffectiveExpiration(token!);
+    return this.isTokenExpiredFor(token!);
+  }
+
+  private isTokenExpiredFor(token: string): boolean {
+    const expiration = this.getEffectiveExpiration(token);
     if (!expiration) {
       return false;
     }
@@ -141,7 +178,7 @@ export class TokenStorageService {
       return true;
     }
 
-    return expirationDate <= new Date();
+    return expirationDate.getTime() <= Date.now() - TokenStorageService.EXPIRY_LEEWAY_MS;
   }
 
   private getEffectiveExpiration(token: string): string | null {
@@ -161,11 +198,4 @@ export class TokenStorageService {
     return !Number.isNaN(new Date(expiration).getTime());
   }
 
-  private checkTokenExpiration(): void {
-    setInterval(() => {
-      if (this._token() && this.isTokenExpired()) {
-        this.clear();
-      }
-    }, 60000);
-  }
 }

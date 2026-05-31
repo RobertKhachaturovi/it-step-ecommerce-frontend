@@ -1,11 +1,11 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
 import { TokenStorageService } from '../../../../core/services/token-storage.service';
-import { isVerificationRequired, parseAuthValue } from '../../../../core/utils/auth-response.util';
+import { extractAuthFromValue, isVerificationRequired } from '../../../../core/utils/auth-response.util';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { ButtonComponent } from '../../../../shared/components/ui/button/button.component';
 import { InputComponent } from '../../../../shared/components/ui/input/input.component';
@@ -15,7 +15,6 @@ import { CardComponent } from '../../../../shared/components/ui/card/card.compon
   selector: 'app-login',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     RouterLink,
     ButtonComponent,
@@ -23,18 +22,20 @@ import { CardComponent } from '../../../../shared/components/ui/card/card.compon
     CardComponent
   ],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  styleUrl: './login.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
-  private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
-  private tokenStorage = inject(TokenStorageService);
-  private toastService = inject(ToastService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly tokenStorage = inject(TokenStorageService);
+  private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   loginForm: FormGroup;
-  isLoading = false;
+  readonly isLoading = signal(false);
 
   constructor() {
     this.loginForm = this.fb.group({
@@ -49,14 +50,15 @@ export class LoginComponent {
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.authService.setLoading(true);
 
     this.authService.login(this.loginForm.value).pipe(
       finalize(() => {
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.authService.setLoading(false);
-      })
+      }),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: (response) => {
         if (!response.isSuccess) {
@@ -72,13 +74,22 @@ export class LoginComponent {
           return;
         }
 
-        const authData = parseAuthValue(response.value);
+        const authData = extractAuthFromValue(response.value);
         if (!authData) {
-          this.toastService.error(response.message || 'Login failed');
+          this.toastService.error(response.message || 'Login failed — no auth token received');
           return;
         }
 
-        this.tokenStorage.saveAuthData(authData.token, null, authData.expiration);
+        const saved = this.tokenStorage.saveAuthData(
+          authData.token,
+          authData.refreshToken ?? null,
+          authData.expiration
+        );
+        if (!saved) {
+          this.toastService.error('Login failed — invalid session token');
+          return;
+        }
+
         this.toastService.success('Login successful!');
 
         const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/home';

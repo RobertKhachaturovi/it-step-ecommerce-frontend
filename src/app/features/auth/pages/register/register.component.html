@@ -44,8 +44,8 @@
         variant="primary"
         size="lg"
         [fullWidth]="true"
-        [loading]="isLoading"
-        [disabled]="registerForm.invalid || isLoading"
+        [loading]="isLoading()"
+        [disabled]="registerForm.invalid || isLoading()"
       >
         Create Account
       </app-button>
