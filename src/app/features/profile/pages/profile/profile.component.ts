@@ -1,5 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   FormGroup,
@@ -22,16 +30,18 @@ type ProfileTab = 'account' | 'security' | 'activity';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './profile.component.html',
-  styleUrl: './profile.component.scss'
+  styleUrl: './profile.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProfileComponent implements OnInit {
-  private fb = inject(FormBuilder);
-  private userService = inject(UserService);
-  private toastService = inject(ToastService);
-  private authService = inject(AuthService);
-  private tokenStorage = inject(TokenStorageService);
+  private readonly fb = inject(FormBuilder);
+  private readonly userService = inject(UserService);
+  private readonly toastService = inject(ToastService);
+  private readonly authService = inject(AuthService);
+  private readonly tokenStorage = inject(TokenStorageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly activeTab = signal<ProfileTab>('account');
   readonly isLoading = signal(true);
@@ -45,6 +55,26 @@ export class ProfileComponent implements OnInit {
     { id: 'security', label: 'Security' },
     { id: 'activity', label: 'Activity Log' }
   ];
+
+  private readonly fallbackClaims = computed(() =>
+    getUserClaimsFromToken(this.tokenStorage.getToken())
+  );
+
+  readonly displayName = computed(
+    () => this.profile()?.fullName || this.fallbackClaims()?.fullName || 'Guest'
+  );
+
+  readonly displayEmail = computed(
+    () => this.profile()?.email || this.fallbackClaims()?.email || ''
+  );
+
+  readonly displayRole = computed(
+    () => this.fallbackClaims()?.role || 'Premium Member'
+  );
+
+  readonly avatarInitials = computed(() => getInitials(this.displayName()));
+
+  readonly isVerified = computed(() => this.profile()?.isEmailConfirmed ?? false);
 
   profileForm: FormGroup = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(2)]],
@@ -64,21 +94,25 @@ export class ProfileComponent implements OnInit {
   loadProfile(): void {
     this.isLoading.set(true);
 
-    this.userService.getProfile().pipe(
-      finalize(() => this.isLoading.set(false))
-    ).subscribe({
-      next: (user) => {
-        this.profile.set(user);
-        this.patchProfileForm(user);
-        this.authService.setCurrentUser(user);
-      },
-      error: (error) => {
-        this.applyFallbackFromToken();
-        this.toastService.error(
-          typeof error === 'string' ? error : 'Failed to load profile'
-        );
-      }
-    });
+    this.userService
+      .getProfile()
+      .pipe(
+        finalize(() => this.isLoading.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (user) => {
+          this.profile.set(user);
+          this.patchProfileForm(user);
+          this.authService.setCurrentUser(user);
+        },
+        error: (error) => {
+          this.applyFallbackFromToken();
+          this.toastService.error(
+            typeof error === 'string' ? error : 'Failed to load profile'
+          );
+        }
+      });
   }
 
   setTab(tab: ProfileTab): void {
@@ -94,21 +128,26 @@ export class ProfileComponent implements OnInit {
     this.isSavingProfile.set(true);
     const fullName = this.profileForm.getRawValue().fullName.trim();
 
-    this.userService.updateProfile({ fullName }).pipe(
-      finalize(() => this.isSavingProfile.set(false))
-    ).subscribe({
-      next: (response) => {
-        if (response.isSuccess) {
-          this.toastService.success('Profile updated successfully');
-          this.loadProfile();
-        } else {
-          this.toastService.error(response.message || 'Failed to update profile');
+    this.userService
+      .updateProfile({ fullName })
+      .pipe(
+        finalize(() => this.isSavingProfile.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.isSuccess) {
+            this.toastService.success('Profile updated successfully');
+            this.userService.invalidateProfileCache();
+            this.loadProfile();
+          } else {
+            this.toastService.error(response.message || 'Failed to update profile');
+          }
+        },
+        error: (error) => {
+          this.toastService.error(typeof error === 'string' ? error : 'Failed to update profile');
         }
-      },
-      error: (error) => {
-        this.toastService.error(typeof error === 'string' ? error : 'Failed to update profile');
-      }
-    });
+      });
   }
 
   cancelProfileEdit(): void {
@@ -127,21 +166,25 @@ export class ProfileComponent implements OnInit {
     this.isSavingPassword.set(true);
     const { oldPassword, newPassword } = this.passwordForm.value;
 
-    this.userService.changePassword({ oldPassword, newPassword }).pipe(
-      finalize(() => this.isSavingPassword.set(false))
-    ).subscribe({
-      next: (response) => {
-        if (response.isSuccess) {
-          this.toastService.success('Password changed successfully');
-          this.passwordForm.reset();
-        } else {
-          this.toastService.error(response.message || 'Failed to change password');
+    this.userService
+      .changePassword({ oldPassword, newPassword })
+      .pipe(
+        finalize(() => this.isSavingPassword.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.isSuccess) {
+            this.toastService.success('Password changed successfully');
+            this.passwordForm.reset();
+          } else {
+            this.toastService.error(response.message || 'Failed to change password');
+          }
+        },
+        error: (error) => {
+          this.toastService.error(typeof error === 'string' ? error : 'Failed to change password');
         }
-      },
-      error: (error) => {
-        this.toastService.error(typeof error === 'string' ? error : 'Failed to change password');
-      }
-    });
+      });
   }
 
   cancelPasswordEdit(): void {
@@ -159,45 +202,25 @@ export class ProfileComponent implements OnInit {
 
     this.isDeleting.set(true);
 
-    this.userService.deleteProfile().pipe(
-      finalize(() => this.isDeleting.set(false))
-    ).subscribe({
-      next: (response) => {
-        if (response.isSuccess) {
-          this.toastService.success('Account deleted successfully');
-          this.authService.logout();
-        } else {
-          this.toastService.error(response.message || 'Failed to delete account');
+    this.userService
+      .deleteProfile()
+      .pipe(
+        finalize(() => this.isDeleting.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.isSuccess) {
+            this.toastService.success('Account deleted successfully');
+            this.authService.logout();
+          } else {
+            this.toastService.error(response.message || 'Failed to delete account');
+          }
+        },
+        error: (error) => {
+          this.toastService.error(typeof error === 'string' ? error : 'Failed to delete account');
         }
-      },
-      error: (error) => {
-        this.toastService.error(typeof error === 'string' ? error : 'Failed to delete account');
-      }
-    });
-  }
-
-  displayName(): string {
-    return this.profile()?.fullName || this.fallbackClaims()?.fullName || 'Guest';
-  }
-
-  displayEmail(): string {
-    return this.profile()?.email || this.fallbackClaims()?.email || '';
-  }
-
-  displayRole(): string {
-    return this.fallbackClaims()?.role || 'Premium Member';
-  }
-
-  avatarInitials(): string {
-    return getInitials(this.displayName());
-  }
-
-  isVerified(): boolean {
-    return this.profile()?.isEmailConfirmed ?? false;
-  }
-
-  private fallbackClaims() {
-    return getUserClaimsFromToken(this.tokenStorage.getToken());
+      });
   }
 
   private applyFallbackFromToken(): void {

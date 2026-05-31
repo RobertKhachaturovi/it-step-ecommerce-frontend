@@ -5,7 +5,7 @@ import {
   DestroyRef,
   inject,
   OnInit,
-  signal
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -22,7 +22,7 @@ import { resolveCartItemImage } from '../../../../core/utils/product-image.util'
   imports: [RouterLink],
   templateUrl: './wishlist.component.html',
   styleUrl: './wishlist.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WishlistComponent implements OnInit {
   private readonly wishlistService = inject(WishlistService);
@@ -40,7 +40,7 @@ export class WishlistComponent implements OnInit {
   readonly itemImages = computed(() => {
     const list = this.items();
     return new Map(
-      list.map((item, index) => [item.productId, resolveCartItemImage(item.productImage, index)])
+      list.map((item, index) => [item.productId, resolveCartItemImage(item.productImage, index)]),
     );
   });
 
@@ -58,7 +58,7 @@ export class WishlistComponent implements OnInit {
       .getWishlist()
       .pipe(
         finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (response) => {
@@ -66,7 +66,7 @@ export class WishlistComponent implements OnInit {
           this.items.set(mapped);
           this.wishlistService.setItems(mapped);
         },
-        error: (err) => this.error.set(typeof err === 'string' ? err : 'Failed to load wishlist')
+        error: (err) => this.error.set(typeof err === 'string' ? err : 'Failed to load wishlist'),
       });
   }
 
@@ -87,7 +87,7 @@ export class WishlistComponent implements OnInit {
             return next;
           });
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (response) => {
@@ -99,7 +99,7 @@ export class WishlistComponent implements OnInit {
             this.toast.error(response.message || 'Failed to remove item');
           }
         },
-        error: (err) => this.toast.error(typeof err === 'string' ? err : 'Failed to remove item')
+        error: (err) => this.toast.error(typeof err === 'string' ? err : 'Failed to remove item'),
       });
   }
 
@@ -114,7 +114,7 @@ export class WishlistComponent implements OnInit {
       .clearWishlist()
       .pipe(
         finalize(() => this.clearing.set(false)),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (response) => {
@@ -125,7 +125,8 @@ export class WishlistComponent implements OnInit {
             this.toast.error(response.message || 'Failed to clear wishlist');
           }
         },
-        error: (err) => this.toast.error(typeof err === 'string' ? err : 'Failed to clear wishlist')
+        error: (err) =>
+          this.toast.error(typeof err === 'string' ? err : 'Failed to clear wishlist'),
       });
   }
 
@@ -146,11 +147,11 @@ export class WishlistComponent implements OnInit {
             return next;
           });
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: () => this.toast.success('Added to cart'),
-        error: (err) => this.toast.error(typeof err === 'string' ? err : 'Failed to add to cart')
+        error: (err) => this.toast.error(typeof err === 'string' ? err : 'Failed to add to cart'),
       });
   }
 

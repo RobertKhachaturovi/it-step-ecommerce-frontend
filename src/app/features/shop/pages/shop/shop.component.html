@@ -1,0 +1,349 @@
+<section class="shop-page">
+  <div class="shop-page__glow-tr" aria-hidden="true"></div>
+  <div class="shop-page__glow-bl" aria-hidden="true"></div>
+
+  <div class="shop-page__container">
+    <header class="shop-hero">
+      <div class="shop-hero__eyebrow">
+        <span class="shop-hero__line"></span>
+        Premium Collection
+      </div>
+      <h1>The <em>Shop</em></h1>
+      <p class="shop-hero__subtitle">
+        Discover curated sneakers and streetwear — refined filters, effortless browsing.
+      </p>
+    </header>
+
+    <div class="shop-layout">
+      <button class="shop-filters-toggle" type="button" (click)="toggleFilters()" [attr.aria-expanded]="filtersOpen()"
+        aria-controls="shop-filters-panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <path d="M4 6h16M7 12h10M10 18h4" />
+        </svg>
+        {{ filtersOpen() ? 'Hide Filters' : 'Show Filters' }}
+        @if (hasActiveFilters()) {
+          <span class="shop-filters-toggle__dot" aria-hidden="true"></span>
+        }
+      </button>
+
+      <aside id="shop-filters-panel" class="shop-filters" [class.shop-filters--open]="filtersOpen()">
+        <div class="shop-filters__header">
+          <div>
+            <span class="shop-filters__label">Refine</span>
+            <h2>Filters</h2>
+          </div>
+          @if (hasActiveFilters()) {
+            <button class="shop-filters__reset" type="button" (click)="resetFilters()">Clear all</button>
+          }
+        </div>
+
+        <form [formGroup]="filtersForm" class="shop-filters__form" (ngSubmit)="applyFilters()">
+
+          <!-- Search -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label" for="shop-search">Search</label>
+            <div class="shop-filters__input-wrap">
+              <svg class="shop-filters__input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input id="shop-search" type="search" formControlName="searchQuery" placeholder="Search products..."
+                autocomplete="off" />
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label" for="shop-category">Category</label>
+            <div class="shop-filters__select-wrap">
+              <select id="shop-category" formControlName="categoryId" [disabled]="categoriesLoading()">
+                <option value="">All Categories</option>
+                @for (category of categories(); track category.id) {
+                  <option [value]="category.id">{{ category.name }}</option>
+                }
+              </select>
+              <svg class="shop-filters__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Brand -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label" for="shop-brand">Brand</label>
+            <div class="shop-filters__select-wrap">
+              <select id="shop-brand" formControlName="brandId" [disabled]="brandsLoading()">
+                <option value="">All Brands</option>
+                @for (brand of brands(); track brand.id) {
+                  <option [value]="brand.id">{{ brand.name }}</option>
+                }
+              </select>
+              <svg class="shop-filters__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Sort -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label" for="shop-sort">Sort by</label>
+            <div class="shop-filters__select-wrap">
+              <select id="shop-sort" formControlName="sortBy">
+                @for (option of sortOptions; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+              <svg class="shop-filters__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="shop-filters__divider"></div>
+
+          <!-- Price Range -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label">Price Range</label>
+            <div class="shop-filters__price-range">
+              <div class="shop-filters__range-track">
+                <div class="shop-filters__range-fill"
+                  [style.left.%]="priceMinPercent()"
+                  [style.width.%]="priceRangeWidth()">
+                </div>
+                <input
+                  type="range"
+                  class="shop-filters__range-input shop-filters__range-input--min"
+                  [min]="PRICE_MIN"
+                  [max]="PRICE_MAX"
+                  [value]="priceMin()"
+                  (input)="onMinRangeInput($event)"
+                  step="1"
+                />
+                <input
+                  type="range"
+                  class="shop-filters__range-input shop-filters__range-input--max"
+                  [min]="PRICE_MIN"
+                  [max]="PRICE_MAX"
+                  [value]="priceMax()"
+                  (input)="onMaxRangeInput($event)"
+                  step="1"
+                />
+              </div>
+              <div class="shop-filters__price-inputs">
+                <div class="shop-filters__price-input-box">
+                  <span class="shop-filters__price-prefix">$</span>
+                  <input
+                    type="number"
+                    [value]="priceMin()"
+                    (change)="onMinInputChange($event)"
+                    [min]="PRICE_MIN"
+                    [max]="PRICE_MAX"
+                    placeholder="0"
+                  />
+                </div>
+                <span class="shop-filters__price-sep">—</span>
+                <div class="shop-filters__price-input-box">
+                  <span class="shop-filters__price-prefix">$</span>
+                  <input
+                    type="number"
+                    [value]="priceMax()"
+                    (change)="onMaxInputChange($event)"
+                    [min]="PRICE_MIN"
+                    [max]="PRICE_MAX"
+                    placeholder="999"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="shop-filters__divider"></div>
+
+          <!-- Gender -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label" for="shop-gender">Gender</label>
+            <div class="shop-filters__select-wrap">
+              <select id="shop-gender" formControlName="gender">
+                <option value="">All Genders</option>
+                @for (gender of genderOptions; track gender) {
+                  <option [value]="gender">{{ gender }}</option>
+                }
+              </select>
+              <svg class="shop-filters__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Availability -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label" for="shop-availability">Availability</label>
+            <div class="shop-filters__select-wrap">
+              <select id="shop-availability" formControlName="availability">
+                @for (option of availabilityOptions; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+              <svg class="shop-filters__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="shop-filters__divider"></div>
+
+          <!-- Quick Filters -->
+          <div class="shop-filters__field">
+            <label class="shop-filters__field-label">Quick Filters</label>
+            <div class="shop-filters__quick-grid">
+              <label class="shop-filters__quick-label" [class.shop-filters__quick-label--active]="filtersForm.get('isOnSale')?.value === true">
+                <input type="checkbox" formControlName="isOnSale" [value]="true" />
+                <span class="shop-filters__quick-box"></span>
+                <span>On Sale</span>
+              </label>
+              <label class="shop-filters__quick-label" [class.shop-filters__quick-label--active]="filtersForm.get('isFeatured')?.value === true">
+                <input type="checkbox" formControlName="isFeatured" [value]="true" />
+                <span class="shop-filters__quick-box"></span>
+                <span>Featured</span>
+              </label>
+              <label class="shop-filters__quick-label" [class.shop-filters__quick-label--active]="filtersForm.get('discountOnly')?.value === true">
+                <input type="checkbox" formControlName="discountOnly" [value]="true" />
+                <span class="shop-filters__quick-box"></span>
+                <span>Discount</span>
+              </label>
+              <label class="shop-filters__quick-label" [class.shop-filters__quick-label--active]="filtersForm.get('inStock')?.value === true">
+                <input type="checkbox" formControlName="inStock" [value]="true" />
+                <span class="shop-filters__quick-box"></span>
+                <span>In Stock</span>
+              </label>
+            </div>
+          </div>
+
+          <button class="shop-filters__apply" type="submit">Apply Filters</button>
+        </form>
+      </aside>
+
+      <div class="shop-content">
+        <div class="shop-content__toolbar">
+          <p class="shop-content__count">
+            @if (loading()) {
+              Loading collection…
+            } @else {
+              <span>{{ totalCount() }}</span> product{{ totalCount() !== 1 ? 's' : '' }} found
+            }
+          </p>
+        </div>
+
+        @if (error()) {
+          <div class="shop-state shop-state--error">
+            <p>{{ error() }}</p>
+            <button type="button" class="shop-btn shop-btn--ghost" (click)="loadProducts()">Try Again</button>
+          </div>
+        } @else if (loading()) {
+          <div class="products-grid products-grid--loading" aria-busy="true" aria-label="Loading products">
+            @for (_ of [1, 2, 3, 4, 5, 6, 7, 8]; track $index) {
+              <div class="product-card product-card--skeleton"></div>
+            }
+          </div>
+        } @else if (!products().length) {
+          <div class="shop-state shop-state--empty">
+            <div class="shop-state__glyph">◇</div>
+            <p>No products match your filters</p>
+            <small>Try adjusting your search or filter criteria</small>
+            <button type="button" class="shop-btn shop-btn--gold" (click)="resetFilters()">Reset Filters</button>
+          </div>
+        } @else {
+          <div class="products-grid">
+            @for (product of products(); track product.id; let i = $index) {
+              <article class="product-card" [class.product-card--out]="!isInStock(product)"
+                [style.animation-delay]="(i * 0.06) + 's'">
+                <a class="product-card__link" [routerLink]="['/products', product.id]">
+                  <div class="product-card__media">
+                    @if (product.images.length) {
+                      <img class="product-card__img" [src]="product | productImage" [alt]="product.name" width="300"
+                        height="375" loading="lazy" decoding="async" />
+                    } @else {
+                      <div class="product-card__placeholder">
+                        <span>{{ product.name }}</span>
+                      </div>
+                    }
+
+                    <div class="product-card__badges">
+                      @if (isInStock(product)) {
+                        <span class="product-card__badge product-card__badge--in">In Stock</span>
+                      } @else {
+                        <span class="product-card__badge product-card__badge--out">Out of Stock</span>
+                      }
+                      @if (product.isOnSale && hasDiscount(product)) {
+                        <span class="product-card__badge product-card__badge--sale">Sale</span>
+                      }
+                    </div>
+
+                    <div class="product-card__overlay" aria-hidden="true"></div>
+                  </div>
+
+                  <div class="product-card__body">
+                    @if (product.brandName) {
+                      <span class="product-card__brand">{{ product.brandName }}</span>
+                    }
+                    <h3 class="product-card__name">{{ product.name }}</h3>
+                    @if (product.description) {
+                      <p class="product-card__desc">{{ product.description }}</p>
+                    }
+                    <div class="product-card__meta">
+                      <div class="product-card__price-wrap">
+                        <span class="product-card__price">${{ displayPrice(product) | number : '1.0-2' }}</span>
+                        @if (hasDiscount(product)) {
+                          <span class="product-card__price-orig">${{ product.price | number : '1.0-2' }}</span>
+                        }
+                      </div>
+                      <span class="product-card__rating">
+                        <span class="product-card__rating-icon">★</span>
+                        {{ product.averageRating || 0 | number : '1.1-1' }}
+                      </span>
+                    </div>
+                  </div>
+                </a>
+
+                <button type="button" class="product-card__add-btn"
+                  [class.product-card__add-btn--disabled]="!isInStock(product)"
+                  (click)="addToCart(product, $event)"
+                  [disabled]="!isInStock(product) || addingIds().has(product.id)"
+                  [attr.aria-disabled]="!isInStock(product)">
+                  @if (!isInStock(product)) {
+                    Out of Stock
+                  } @else if (addingIds().has(product.id)) {
+                    Adding…
+                  } @else {
+                    Add to Cart
+                  }
+                </button>
+              </article>
+            }
+          </div>
+        }
+
+        @if (!loading() && !error() && products().length) {
+          <nav class="shop-pager" aria-label="Product pagination">
+            <button type="button" class="shop-pager__btn" (click)="prevPage()" [disabled]="page() <= 1"
+              aria-label="Previous page">
+              ← Prev
+            </button>
+            <span class="shop-pager__info">Page {{ page() }} of {{ totalPages() }}</span>
+            <button type="button" class="shop-pager__btn" (click)="nextPage()" [disabled]="page() >= totalPages()"
+              aria-label="Next page">
+              Next →
+            </button>
+          </nav>
+        }
+      </div>
+    </div>
+  </div>
+</section>
