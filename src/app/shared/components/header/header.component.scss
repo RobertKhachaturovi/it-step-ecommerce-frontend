@@ -1,4 +1,3 @@
-// Dark Luxury — shared with footer
 $luxury-bg: #0a0a12;
 $luxury-glass: rgba(10, 10, 18, 0.72);
 $luxury-glass-scrolled: rgba(10, 10, 18, 0.94);
@@ -203,73 +202,130 @@ $nav-breakpoint: 1024px;
     }
   }
 
-  // Custom burger — pure CSS lines
+  // ── Burger ──────────────────────────────────────
   &__burger {
     display: none;
     position: relative;
-    width: 2rem;
-    height: 1.125rem;
+    width: 2.75rem;
+    height: 2.75rem;
     padding: 0;
     border: none;
+    border-radius: 50%;
     background: transparent;
     cursor: pointer;
     z-index: 3;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s $luxury-ease;
 
     @media (max-width: $nav-breakpoint) {
-      display: block;
+      display: flex;
+    }
+
+    &:hover {
+      background: rgba($luxury-gold, 0.08);
+    }
+
+    &:active {
+      background: rgba($luxury-gold, 0.14);
     }
   }
 
-  &__burger-line {
+  &__burger-ring {
     position: absolute;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    border-radius: 2px;
-    background: $luxury-gold;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    pointer-events: none;
     transition:
-      transform 0.45s $luxury-ease-spring,
-      opacity 0.3s $luxury-ease,
-      top 0.45s $luxury-ease-spring,
-      bottom 0.45s $luxury-ease-spring,
-      background 0.3s $luxury-ease;
+      border-color 0.4s $luxury-ease,
+      transform 0.4s $luxury-ease-spring;
 
-    &:nth-child(1) {
-      top: 0;
+    .header__burger:hover & {
+      border-color: rgba($luxury-gold, 0.3);
+      transform: scale(1.08);
     }
 
-    &:nth-child(2) {
-      top: 50%;
-      transform: translateY(-50%);
-    }
-
-    &:nth-child(3) {
-      bottom: 0;
+    .header__burger.is-active & {
+      border-color: rgba($luxury-gold, 0.5);
+      transform: scale(1.05);
     }
   }
 
-  &__burger.is-active {
-    .header__burger-line {
-      background: $luxury-gold-hover;
+  &__burger-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba($luxury-gold, 0.12) 0%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s $luxury-ease;
 
-      &:nth-child(1) {
-        top: 50%;
-        transform: translateY(-50%) rotate(45deg);
-      }
-
-      &:nth-child(2) {
-        opacity: 0;
-        transform: translateY(-50%) scaleX(0);
-      }
-
-      &:nth-child(3) {
-        bottom: 50%;
-        transform: translateY(50%) rotate(-45deg);
-      }
+    .header__burger.is-active & {
+      opacity: 1;
     }
   }
+&__burger-lines {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
 
-  // Mobile overlay
+&__burger-line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: $luxury-gold;
+  transform-origin: center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+
+  transition:
+    transform 0.45s $luxury-ease-spring,
+    opacity 0.3s $luxury-ease,
+    width 0.35s $luxury-ease;
+
+  &:nth-child(1) {
+    transform: translate(-50%, -7px);
+    width: 18px;
+  }
+
+  &:nth-child(2) {
+    transform: translate(-50%, -50%);
+  }
+
+  &:nth-child(3) {
+    transform: translate(-50%, 5px);
+    width: 14px;
+  }
+
+  .header__burger:hover & {
+    width: 100%;
+  }
+
+  .header__burger.is-active & {
+    width: 100%;
+    background: $luxury-gold-hover;
+  }
+
+  .header__burger.is-active &:nth-child(1) {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .header__burger.is-active &:nth-child(2) {
+    opacity: 0;
+    transform: translate(-50%, -50%) scaleX(0);
+  }
+
+  .header__burger.is-active &:nth-child(3) {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+}
+
+  // ── Overlay ──────────────────────────────────────
   &__overlay {
     position: fixed;
     inset: 0;
@@ -293,11 +349,13 @@ $nav-breakpoint: 1024px;
     }
   }
 
+  // ── Mobile panel — სიმაღლე გასწორებული ──────────
   &__mobile-panel {
     position: fixed;
     top: var(--header-height);
     right: 0;
-    bottom: 0;
+    // bottom: 0 მაგივრად explicit სიმაღლე dvh-ით
+    height: calc(100dvh - var(--header-height));
     width: min(100%, 22rem);
     padding: 2.5rem 2rem 3rem;
     background: linear-gradient(165deg, rgba(12, 12, 20, 0.98) 0%, $luxury-bg 55%);
@@ -305,9 +363,11 @@ $nav-breakpoint: 1024px;
     box-shadow: -24px 0 64px rgba(0, 0, 0, 0.55);
     transform: translateX(105%);
     visibility: hidden;
-    transition: transform 0.55s $luxury-ease-spring, visibility 0.55s;
-    z-index: 2;
     overflow-y: auto;
+    transition:
+      transform 0.55s $luxury-ease-spring,
+      visibility 0.55s;
+    z-index: 2;
 
     @media (min-width: $nav-breakpoint) {
       display: none;
@@ -362,7 +422,9 @@ $nav-breakpoint: 1024px;
     text-transform: uppercase;
     text-decoration: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    transition: color 0.3s $luxury-ease, padding-left 0.3s $luxury-ease;
+    transition:
+      color 0.3s $luxury-ease,
+      padding-left 0.3s $luxury-ease;
 
     &:hover,
     &.is-active {
