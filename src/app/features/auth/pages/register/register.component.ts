@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -12,7 +12,6 @@ import { CardComponent } from '../../../../shared/components/ui/card/card.compon
   selector: 'app-register',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     RouterLink,
     ButtonComponent,
@@ -20,16 +19,18 @@ import { CardComponent } from '../../../../shared/components/ui/card/card.compon
     CardComponent
   ],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.scss'
+  styleUrl: './register.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RegisterComponent {
-  private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
-  private toastService = inject(ToastService);
-  private router = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   registerForm: FormGroup;
-  isLoading = false;
+  readonly isLoading = signal(false);
 
   constructor() {
     this.registerForm = this.fb.group({
@@ -56,12 +57,14 @@ export class RegisterComponent {
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.authService.setLoading(true);
 
     const { confirmPassword, ...registerData } = this.registerForm.value;
 
-    this.authService.register(registerData).subscribe({
+    this.authService.register(registerData).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (response) => {
         if (response.isSuccess) {
           // Store credentials for auto-login after verification
@@ -80,7 +83,7 @@ export class RegisterComponent {
         this.toastService.error(errorMessage);
       },
       complete: () => {
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.authService.setLoading(false);
       }
     });

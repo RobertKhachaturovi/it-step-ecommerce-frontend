@@ -1,0 +1,179 @@
+$strip-bg: #0b0b14;
+$card-bg: rgba(255, 255, 255, 0.03);
+$card-border: rgba(255, 255, 255, 0.08);
+$text-main: rgba(255, 255, 255, 0.9);
+$text-muted: rgba(255, 255, 255, 0.5);
+$gold: #c9a84c;
+$gold-soft: rgba(201, 168, 76, 0.32);
+
+.brands-strip {
+  position: relative;
+  overflow: hidden;
+  padding: 1.35rem 0 1.6rem;
+  background: linear-gradient(180deg, rgba(8, 8, 14, 0.97), $strip-bg);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 15% 20%, rgba(201, 168, 76, 0.1), transparent 28%);
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.95rem;
+
+    h2 {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: $gold;
+    }
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $gold;
+    box-shadow: 0 0 14px $gold;
+  }
+
+  &__carousel {
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      rgba(0, 0, 0, 1) 8%,
+      rgba(0, 0, 0, 1) 92%,
+      transparent 100%
+    );
+  }
+
+  &__track {
+    display: flex;
+    width: max-content;
+    animation: brands-marquee 24s linear infinite;
+    will-change: transform;
+  }
+
+  &__carousel:hover &__track {
+    animation-play-state: paused;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 180px;
+    margin-right: 0.8rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid $card-border;
+    background: $card-bg;
+    backdrop-filter: blur(8px);
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: rgba(201, 168, 76, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 14px rgba(201, 168, 76, 0.18);
+    }
+  }
+
+  &__logo {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(201, 168, 76, 0.09));
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    span {
+      color: $text-main;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  &__meta h3 {
+    margin: 0;
+    color: $text-main;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  &__state {
+    margin: 0 auto;
+    text-align: center;
+    color: $text-muted;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+
+    &--error {
+      color: #f0b4b4;
+    }
+
+    &--loading {
+      color: $gold-soft;
+    }
+  }
+}
+
+@keyframes brands-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 768px) {
+  .brands-strip {
+    padding: 1.1rem 0 1.3rem;
+
+    &__track {
+      animation-duration: 20s;
+    }
+
+    &__brand {
+      min-width: 150px;
+      margin-right: 0.6rem;
+      padding: 0.45rem 0.6rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brands-strip__track {
+    animation: none;
+    transform: none;
+  }
+}

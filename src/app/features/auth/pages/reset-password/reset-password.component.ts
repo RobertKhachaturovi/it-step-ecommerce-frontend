@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { ButtonComponent } from '../../../../shared/components/ui/button/button.component';
@@ -12,7 +13,6 @@ import { CardComponent } from '../../../../shared/components/ui/card/card.compon
   selector: 'app-reset-password',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     RouterLink,
     ButtonComponent,
@@ -20,22 +20,22 @@ import { CardComponent } from '../../../../shared/components/ui/card/card.compon
     CardComponent
   ],
   templateUrl: './reset-password.component.html',
-  styleUrl: './reset-password.component.scss'
+  styleUrl: './reset-password.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ResetPasswordComponent {
-  private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
-  private toastService = inject(ToastService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   resetPasswordForm: FormGroup;
-  isLoading = false;
-  email = '';
+  readonly isLoading = signal(false);
+  readonly email = this.route.snapshot.queryParams['email'] || '';
 
   constructor() {
-    this.email = this.route.snapshot.queryParams['email'] || '';
-    
     this.resetPasswordForm = this.fb.group({
       email: [this.email, [Validators.required, Validators.email]],
       code: ['', [Validators.required, Validators.minLength(6)]],
@@ -44,7 +44,7 @@ export class ResetPasswordComponent {
     }, { validators: this.passwordMatchValidator });
   }
 
-  passwordMatchValidator(form: FormGroup): { [key: string]: boolean } | null {
+  passwordMatchValidator(form: FormGroup): { passwordMismatch: boolean } | null {
     const password = form.get('password');
     const confirmPassword = form.get('confirmPassword');
 
@@ -60,12 +60,18 @@ export class ResetPasswordComponent {
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.authService.setLoading(true);
 
     const { confirmPassword, ...resetData } = this.resetPasswordForm.value;
 
-    this.authService.resetPassword(resetData).subscribe({
+    this.authService.resetPassword(resetData).pipe(
+      finalize(() => {
+        this.isLoading.set(false);
+        this.authService.setLoading(false);
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (response) => {
         if (response.isSuccess) {
           this.toastService.success('Password reset successfully! You can now login with your new password.');
@@ -75,19 +81,16 @@ export class ResetPasswordComponent {
         }
       },
       error: (error) => {
-        this.toastService.error(error.message || 'Password reset failed. Please try again.');
-      },
-      complete: () => {
-        this.isLoading = false;
-        this.authService.setLoading(false);
+        this.toastService.error(
+          typeof error === 'string' ? error : 'Password reset failed. Please try again.'
+        );
       }
     });
   }
 
   private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach(key => {
-      const control = formGroup.get(key);
-      control?.markAsTouched();
+    Object.keys(formGroup.controls).forEach((key) => {
+      formGroup.get(key)?.markAsTouched();
     });
   }
 

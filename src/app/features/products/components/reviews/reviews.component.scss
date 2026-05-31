@@ -1,0 +1,426 @@
+// ─── Design tokens (matching product-details) ────────────────────────────────
+$bg: #07070f;
+$card: rgba(15, 15, 26, 0.92);
+$gold: #c9a84c;
+$gold-lt: #e8c97a;
+$gold-dim: rgba(201, 168, 76, 0.13);
+$gold-glow: rgba(201, 168, 76, 0.22);
+$text: rgba(255, 255, 255, 0.92);
+$muted: rgba(255, 255, 255, 0.42);
+$subtle: rgba(255, 255, 255, 0.58);
+$border: rgba(255, 255, 255, 0.08);
+$border-g: rgba(201, 168, 76, 0.3);
+$ease: cubic-bezier(0.4, 0, 0.2, 1);
+$lift: cubic-bezier(0.22, 1, 0.36, 1);
+
+// ─── Host ────────────────────────────────────────────────────────────────────
+:host {
+  display: block;
+}
+
+// ─── Header ───────────────────────────────────────────────────────────────────
+.reviews-header {
+  margin-bottom: 1.5rem;
+}
+
+.reviews-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: $gold;
+  margin-bottom: 0.75rem;
+}
+
+.reviews-eyebrow-line {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1px;
+  background: linear-gradient(90deg, $gold, transparent);
+  opacity: 0.75;
+}
+
+.reviews-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.reviews-stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.reviews-star {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+
+  svg {
+    display: block;
+  }
+
+  .star-bg {
+    fill: rgba(201, 168, 76, 0.18);
+  }
+  .star-fill {
+    fill: $gold;
+  }
+
+  &.half .star-fill {
+    fill: $gold;
+    clip-path: inset(0 50% 0 0);
+  }
+
+  &.empty .star-fill {
+    fill: none;
+  }
+}
+
+.reviews-rating-score {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: $gold-lt;
+  letter-spacing: 0.02em;
+}
+
+.reviews-count {
+  font-size: 0.75rem;
+  color: $muted;
+  letter-spacing: 0.06em;
+}
+
+// ─── Add Review Button ───────────────────────────────────────────────────────
+.reviews-add-btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid $border-g;
+  background: $gold-dim;
+  color: $subtle;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.28s $ease;
+  margin-bottom: 1.5rem;
+
+  &:hover {
+    color: $text;
+    border-color: $gold;
+    background: rgba(201, 168, 76, 0.18);
+  }
+}
+
+// ─── Review Form ─────────────────────────────────────────────────────────────
+.reviews-form {
+  background: $card;
+  border: 1px solid $border-g;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.reviews-form-rating {
+  margin-bottom: 1.25rem;
+}
+
+.reviews-form-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: $muted;
+  margin-bottom: 0.5rem;
+}
+
+.reviews-form-stars {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.reviews-form-star {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.22s $ease;
+
+  svg {
+    display: block;
+  }
+
+  .star-bg {
+    fill: rgba(201, 168, 76, 0.18);
+  }
+  .star-fill {
+    fill: rgba(201, 168, 76, 0.4);
+  }
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &.active .star-fill {
+    fill: $gold;
+  }
+}
+
+.reviews-form-comment {
+  margin-bottom: 1.25rem;
+}
+
+.reviews-form-hint {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: $muted;
+
+  &--warn {
+    color: #fca5a5;
+  }
+}
+
+.reviews-form-textarea {
+  width: 100%;
+  padding: 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid $border;
+  background: rgba(7, 7, 15, 0.6);
+  color: $text;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  resize: vertical;
+  transition: all 0.22s $ease;
+
+  &::placeholder {
+    color: $muted;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $gold;
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1);
+  }
+}
+
+.reviews-submit-btn {
+  padding: 0.8rem 1.75rem;
+  border-radius: 999px;
+  border: none;
+  background: $gold;
+  color: $bg;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.675rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.28s $ease;
+  box-shadow: 0 6px 24px $gold-glow;
+
+  &:hover:not(:disabled) {
+    background: $gold-lt;
+    box-shadow: 0 10px 32px rgba(201, 168, 76, 0.38);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+// ─── Loading ─────────────────────────────────────────────────────────────────
+.reviews-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem;
+  color: $muted;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.reviews-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid rgba(201, 168, 76, 0.18);
+  border-top-color: $gold;
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+
+// ─── Error ───────────────────────────────────────────────────────────────────
+.reviews-error {
+  padding: 2rem;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 1rem;
+  background: rgba(248, 113, 113, 0.09);
+  text-align: center;
+
+  p {
+    color: #fca5a5;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 1rem;
+  }
+}
+
+.reviews-retry-btn {
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.15);
+  color: #fca5a5;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.22s $ease;
+
+  &:hover {
+    background: rgba(248, 113, 113, 0.25);
+    border-color: rgba(248, 113, 113, 0.6);
+  }
+}
+
+// ─── Empty State ─────────────────────────────────────────────────────────────
+.reviews-empty {
+  padding: 3rem;
+  text-align: center;
+
+  p {
+    color: $muted;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.review-item {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 0.875rem;
+  padding: 1.25rem;
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  transition: all 0.22s $ease;
+  max-width: 100%;
+  overflow-wrap: anywhere; 
+  white-space: pre-wrap;     
+  &:hover {
+    border-color: $border-g;
+  }
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.review-author {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $text;
+  letter-spacing: 0.04em;
+}
+
+.review-date {
+  font-size: 0.65rem;
+  color: $muted;
+  letter-spacing: 0.06em;
+}
+
+.review-rating {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 0.75rem;
+}
+
+.review-star {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+
+  svg {
+    display: block;
+  }
+
+  .star-bg {
+    fill: rgba(201, 168, 76, 0.18);
+  }
+  .star-fill {
+    fill: $gold;
+  }
+
+  &.half .star-fill {
+    fill: $gold;
+    clip-path: inset(0 50% 0 0);
+  }
+
+  &.empty .star-fill {
+    fill: none;
+  }
+}
+
+.review-comment {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: $subtle;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.75rem;
+}
+
+.review-delete-btn {
+  padding: 0.4rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  background: rgba(248, 113, 113, 0.09);
+  color: rgba(252, 165, 165, 0.8);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.22s $ease;
+
+  &:hover {
+    background: rgba(248, 113, 113, 0.18);
+    border-color: rgba(248, 113, 113, 0.5);
+  }
+}
+
+// ─── Keyframes ───────────────────────────────────────────────────────────────
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

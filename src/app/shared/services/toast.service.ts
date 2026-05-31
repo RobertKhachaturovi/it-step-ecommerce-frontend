@@ -1,5 +1,4 @@
 import { Injectable, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 export interface Toast {
   id: number;

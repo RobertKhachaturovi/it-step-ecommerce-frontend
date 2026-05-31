@@ -28,8 +28,8 @@
         variant="primary"
         size="lg"
         [fullWidth]="true"
-        [loading]="isLoading"
-        [disabled]="verifyForm.invalid || isLoading"
+        [loading]="isLoading()"
+        [disabled]="verifyForm.invalid || isLoading()"
       >
         Verify Email
       </app-button>

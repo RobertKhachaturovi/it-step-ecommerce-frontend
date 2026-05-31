@@ -1,13 +1,13 @@
-import { Component, input, output, forwardRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'app-input',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './input.component.html',
   styleUrl: './input.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -65,21 +65,17 @@ export class InputComponent implements ControlValueAccessor {
     this.onTouched();
   }
 
-  getClasses(): string {
+  readonly inputClasses = computed(() => {
     const classes = ['input'];
-    
     if (this.error()) {
       classes.push('error');
     }
-    
     if (this.fullWidth()) {
       classes.push('full-width');
     }
-    
     if (this._disabled) {
       classes.push('disabled');
     }
-    
     return classes.join(' ');
-  }
+  });
 }

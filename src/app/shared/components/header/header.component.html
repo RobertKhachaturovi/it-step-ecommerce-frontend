@@ -41,9 +41,13 @@
         aria-label="Toggle navigation menu"
         (click)="toggleMenu()"
       >
-        <span class="header__burger-line" aria-hidden="true"></span>
-        <span class="header__burger-line" aria-hidden="true"></span>
-        <span class="header__burger-line" aria-hidden="true"></span>
+        <span class="header__burger-ring" aria-hidden="true"></span>
+        <span class="header__burger-glow" aria-hidden="true"></span>
+        <span class="header__burger-lines" aria-hidden="true">
+          <span class="header__burger-line"></span>
+          <span class="header__burger-line"></span>
+          <span class="header__burger-line"></span>
+        </span>
       </button>
     </div>
   </div>
@@ -76,7 +80,10 @@
         </li>
       }
 
-      <li class="header__mobile-item header__mobile-item--cta" [style.--item-index]="currentLinks().length">
+      <li
+        class="header__mobile-item header__mobile-item--cta"
+        [style.--item-index]="currentLinks().length"
+      >
         <a [routerLink]="ctaPath()" class="header__mobile-cta" (click)="closeMenu()">
           {{ ctaLabel() }}
         </a>

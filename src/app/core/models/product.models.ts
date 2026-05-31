@@ -7,6 +7,7 @@ export interface Product {
   price: number;
   discountPrice: number | null;
   images: string[];
+  imagesJson?: string;
   categoryId: number;
   categoryName: string;
   brandId: number;
@@ -26,6 +27,15 @@ export interface Product {
   country: string | null;
 }
 
+export interface ProductCategory {
+  id: number;
+  name: string;
+  description: string | null;
+  parentCategoryId: number | null;
+  parentCategoryName: string | null;
+  subCategories: ProductCategory[];
+}
+
 export interface PaginatedProducts {
   items: Product[];
   totalCount: number;
@@ -37,3 +47,5 @@ export interface PaginatedProducts {
 }
 
 export type ProductsApiResponse = ApiResponse<PaginatedProducts>;
+export type ProductApiResponse = ApiResponse<Product>;
+export type ProductCategoriesApiResponse = ApiResponse<ProductCategory[]>;

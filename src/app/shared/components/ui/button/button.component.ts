@@ -1,12 +1,12 @@
-import { Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-button',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './button.component.html',
-  styleUrl: './button.component.scss'
+  styleUrl: './button.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ButtonComponent {
   type = input<'button' | 'submit' | 'reset'>('button');
@@ -17,16 +17,11 @@ export class ButtonComponent {
   fullWidth = input(false);
   click = output<void>();
 
-  getClasses(): string {
-    const classes = ['button'];
-    
-    classes.push(this.variant());
-    classes.push(this.size());
-    
+  readonly buttonClasses = computed(() => {
+    const classes = ['button', this.variant(), this.size()];
     if (this.fullWidth()) {
       classes.push('full-width');
     }
-    
     return classes.join(' ');
-  }
+  });
 }

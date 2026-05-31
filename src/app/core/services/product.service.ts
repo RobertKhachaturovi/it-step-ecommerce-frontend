@@ -1,20 +1,88 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ProductsApiResponse } from '../models/product.models';
+import { ProductApiResponse, ProductCategoriesApiResponse, ProductsApiResponse } from '../models/product.models';
+import { HttpRequestCache, HttpSharedCache } from '../http/http-cache.util';
+
+export interface ProductQueryParams {
+  categoryId?: number;
+  categoryIds?: string;
+  brandId?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  size?: string;
+  sizes?: string;
+  color?: string;
+  colors?: string;
+  gender?: string;
+  material?: string;
+  country?: string;
+  minRating?: number;
+  inStock?: boolean;
+  discountOnly?: boolean;
+  isFeatured?: boolean;
+  isOnSale?: boolean;
+  searchQuery?: string;
+  sortBy?: string;
+  page?: number;
+  pageSize?: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
-  private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/Products`;
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/Products`;
+  private readonly productCache = new HttpRequestCache<ProductsApiResponse>();
+  private readonly productByIdCache = new HttpRequestCache<ProductApiResponse>();
+  private readonly sharedCache = new HttpSharedCache<ProductCategoriesApiResponse>();
 
-  getProducts(page = 1, pageSize = 10) {
-    const params = new HttpParams()
-      .set('page', page)
-      .set('pageSize', pageSize);
+  getProducts(query: ProductQueryParams = {}): Observable<ProductsApiResponse> {
+    const params = this.buildParams(query);
+    const cacheKey = params.toString();
 
-    return this.http.get<ProductsApiResponse>(this.apiUrl, { params });
+    return this.productCache.get(cacheKey, () =>
+      this.http.get<ProductsApiResponse>(this.apiUrl, { params })
+    );
+  }
+
+  getProductById(id: number): Observable<ProductApiResponse> {
+    return this.productByIdCache.get(String(id), () =>
+      this.http.get<ProductApiResponse>(`${this.apiUrl}/${id}`)
+    );
+  }
+
+  getCategories(): Observable<ProductCategoriesApiResponse> {
+    return this.sharedCache.get('categories', () =>
+      this.http.get<ProductCategoriesApiResponse>(`${this.apiUrl}/categories`)
+    );
+  }
+
+  invalidateProductLists(): void {
+    this.productCache.invalidate();
+  }
+
+  invalidateProduct(id: number): void {
+    this.productByIdCache.invalidate(String(id));
+  }
+
+  private buildParams(query: ProductQueryParams): HttpParams {
+    let params = new HttpParams();
+    const safeQuery: ProductQueryParams = {
+      page: 1,
+      pageSize: 12,
+      ...query
+    };
+
+    Object.entries(safeQuery).forEach(([key, value]) => {
+      if (value === undefined || value === null || value === '') {
+        return;
+      }
+      params = params.set(key, String(value));
+    });
+
+    return params;
   }
 }

@@ -1,0 +1,703 @@
+// ─── Design tokens ────────────────────────────────────────────────────────────
+$bg: #07070f;
+$card: rgba(15, 15, 26, 0.92);
+$gold: #c9a84c;
+$gold-lt: #e8c97a;
+$gold-dim: rgba(201, 168, 76, 0.13);
+$gold-glow: rgba(201, 168, 76, 0.22);
+$text: rgba(255, 255, 255, 0.92);
+$muted: rgba(255, 255, 255, 0.42);
+$subtle: rgba(255, 255, 255, 0.58);
+$border: rgba(255, 255, 255, 0.08);
+$border-g: rgba(201, 168, 76, 0.3);
+$red-b: rgba(248, 113, 113, 0.3);
+$red-bg: rgba(248, 113, 113, 0.09);
+$red-t: rgba(252, 165, 165, 0.8);
+$ease: cubic-bezier(0.4, 0, 0.2, 1);
+$lift: cubic-bezier(0.22, 1, 0.36, 1);
+
+// ─── Mixins ───────────────────────────────────────────────────────────────────
+@mixin glass($bg: $card) {
+  background: $bg;
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+@mixin gold-border {
+  border: 1px solid $border-g;
+}
+
+// ─── Host / Page shell ────────────────────────────────────────────────────────
+:host {
+  display: block;
+}
+
+.product-details {
+  position: relative;
+  min-height: 100vh;
+  padding: 5rem 1.25rem 4rem;
+  background: $bg;
+  color: $text;
+  font-family: 'Montserrat', sans-serif;
+  overflow-x: hidden;
+
+  // Ambient glows (pseudo‑elements on section itself)
+  &::before,
+  &::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &::before {
+    top: -18%;
+    right: -12%;
+    width: 58%;
+    height: 58%;
+    background: radial-gradient(circle, rgba(201, 168, 76, 0.08) 0%, transparent 65%);
+  }
+
+  &::after {
+    bottom: -12%;
+    left: -14%;
+    width: 44%;
+    height: 44%;
+    background: radial-gradient(circle, rgba(201, 168, 76, 0.045) 0%, transparent 60%);
+  }
+
+  // ── Loading ──
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.375rem;
+    min-height: 60vh;
+    color: $muted;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    animation: fadeUp 0.55s $lift both;
+  }
+
+  &__spinner {
+    width: 2.625rem;
+    height: 2.625rem;
+    border: 2px solid rgba(201, 168, 76, 0.18);
+    border-top-color: $gold;
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+  }
+
+  // ── Error ──
+  &__error {
+    max-width: 600px;
+    margin: 4rem auto;
+    padding: 2rem;
+    border: 1px solid $red-b;
+    border-radius: 1.125rem;
+    background: $red-bg;
+    text-align: center;
+    animation: fadeUp 0.5s $lift both;
+
+    p {
+      color: #fca5a5;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  // ── Content grid ──
+  &__content {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    align-items: start;
+    animation: fadeUp 0.7s $lift both;
+
+    @media (max-width: 720px) {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+  }
+
+  &__reviews {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 3rem auto 0;
+    padding-top: 2rem;
+    border-top: 1px solid $border-g;
+    animation: fadeUp 0.75s $lift 0.1s both;
+  }
+}
+
+// ─── Carousel ─────────────────────────────────────────────────────────────────
+.pd-carousel {
+  position: relative;
+}
+
+.pd-main-img-wrap {
+  position: relative;
+  border-radius: 1.375rem;
+  overflow: hidden;
+  @include gold-border;
+  background: rgba(10, 10, 20, 0.7);
+  aspect-ratio: 1 / 1;
+}
+
+.pd-main-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.32s $ease, transform 0.38s $lift;
+
+  &.fading {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.pd-img-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(201, 168, 76, 0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.pd-carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  @include gold-border;
+  background: rgba(7, 7, 15, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: $gold-lt;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.22s $ease;
+  z-index: 2;
+  line-height: 1;
+
+  &:hover {
+    background: rgba(201, 168, 76, 0.18);
+    border-color: $gold;
+    box-shadow: 0 0 14px $gold-glow;
+  }
+
+  &:active {
+    transform: translateY(-50%) scale(0.9);
+  }
+
+  &.prev {
+    left: 0.7rem;
+  }
+  &.next {
+    right: 0.7rem;
+  }
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.pd-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+
+.pd-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(201, 168, 76, 0.28);
+  cursor: pointer;
+  transition: all 0.22s $ease;
+  border: none;
+  padding: 0;
+
+  &.active {
+    background: $gold;
+    width: 20px;
+    border-radius: 999px;
+    box-shadow: 0 0 8px $gold-glow;
+  }
+}
+
+.pd-thumbs {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 0.875rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.pd-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 0.625rem;
+  object-fit: cover;
+  border: 1.5px solid $border;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.22s $ease;
+  opacity: 0.55;
+
+  &.active,
+  &:hover {
+    border-color: $gold;
+    opacity: 1;
+    box-shadow: 0 0 10px $gold-glow;
+  }
+}
+
+// ─── Info panel ───────────────────────────────────────────────────────────────
+.pd-info {
+  padding-top: 0.25rem;
+}
+
+.pd-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: $gold;
+  margin-bottom: 0.5rem;
+}
+
+.pd-eyebrow-line {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1px;
+  background: linear-gradient(90deg, $gold, transparent);
+  opacity: 0.75;
+}
+
+.pd-brand {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: $muted;
+  margin-bottom: 0.35rem;
+}
+
+.pd-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  line-height: 1.12;
+  color: $text;
+  margin-bottom: 0.875rem;
+
+  em {
+    font-style: italic;
+    color: $gold-lt;
+  }
+}
+
+// ─── Rating ───────────────────────────────────────────────────────────────────
+.pd-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.125rem;
+}
+
+.pd-stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pd-star {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+
+  svg {
+    display: block;
+  }
+
+  .star-bg {
+    fill: rgba(201, 168, 76, 0.18);
+  }
+  .star-fill {
+    fill: $gold;
+  }
+
+  &.half .star-fill {
+    fill: $gold;
+    clip-path: inset(0 50% 0 0);
+  }
+
+  &.empty .star-fill {
+    fill: none;
+  }
+}
+
+.pd-rating-score {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: $gold-lt;
+  letter-spacing: 0.05em;
+}
+
+.pd-rating-count {
+  font-size: 0.675rem;
+  color: $muted;
+  letter-spacing: 0.06em;
+}
+
+// ─── Price ────────────────────────────────────────────────────────────────────
+.pd-price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.pd-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.125rem;
+  font-weight: 600;
+  color: $gold-lt;
+  letter-spacing: 0.02em;
+
+  sup {
+    font-size: 1rem;
+    font-weight: 400;
+    opacity: 0.65;
+    vertical-align: super;
+    margin-right: 1px;
+  }
+}
+
+.pd-price-orig {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  color: $muted;
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.pd-discount {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.22);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+}
+
+// ─── Stock ────────────────────────────────────────────────────────────────────
+.pd-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.25rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: fadeUp 0.5s $lift both;
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &--in {
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #6ee7a0;
+
+    .pd-stock__dot {
+      background: #6ee7a0;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+    }
+  }
+
+  &--low {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fcd34d;
+
+    .pd-stock__dot {
+      background: #fcd34d;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+      animation: stockPulse 1.6s ease-in-out infinite;
+    }
+  }
+
+  &--out {
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+
+    .pd-stock__dot {
+      background: #f87171;
+    }
+  }
+}
+
+@keyframes stockPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+
+// ─── Description ──────────────────────────────────────────────────────────────
+.pd-desc {
+  font-size: 0.8rem;
+  line-height: 1.75;
+  color: $subtle;
+  letter-spacing: 0.03em;
+  margin-bottom: 1.375rem;
+  border-left: 2px solid $border-g;
+  padding-left: 0.875rem;
+}
+
+// ─── Section label ────────────────────────────────────────────────────────────
+.pd-section-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: $muted;
+  margin-bottom: 0.55rem;
+}
+
+// ─── Colors ───────────────────────────────────────────────────────────────────
+.pd-colors {
+  display: flex;
+  gap: 0.55rem;
+  margin-bottom: 1.125rem;
+  flex-wrap: wrap;
+}
+
+.pd-color-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.22s $ease;
+  position: relative;
+
+  &::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s $ease;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+
+  &.active,
+  &:hover {
+    border-color: $gold;
+    box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.22), 0 0 10px $gold-glow;
+  }
+
+  &.active::after {
+    opacity: 1;
+  }
+}
+
+// ─── Sizes ────────────────────────────────────────────────────────────────────
+.pd-sizes {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.375rem;
+}
+
+.pd-size-btn {
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid $border-g;
+  background: $gold-dim;
+  color: $subtle;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.675rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.22s $ease;
+
+  &:hover,
+  &.active {
+    background: rgba(201, 168, 76, 0.22);
+    border-color: $gold;
+    color: $gold-lt;
+    box-shadow: 0 0 10px $gold-glow;
+  }
+}
+
+// ─── Action buttons ───────────────────────────────────────────────────────────
+.pd-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+.pd-btn {
+  padding: 0.9rem 1.75rem;
+  border-radius: 999px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.675rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.28s $ease;
+  flex: 1;
+  min-width: 130px;
+  position: relative;
+  overflow: hidden;
+
+  &:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--gold {
+    border: none;
+    background: $gold;
+    color: $bg;
+    box-shadow: 0 6px 24px $gold-glow;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.18) 50%,
+        transparent 100%
+      );
+      transform: translateX(-110%);
+      transition: transform 0.55s $ease;
+    }
+
+    &:hover:not(:disabled) {
+      background: $gold-lt;
+      box-shadow: 0 10px 32px rgba(201, 168, 76, 0.38);
+      transform: translateY(-1px);
+
+      &::after {
+        transform: translateX(110%);
+      }
+    }
+
+    &:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.35);
+      box-shadow: none;
+      opacity: 1;
+    }
+  }
+
+  &--ghost {
+    border: 1px solid $border-g;
+    background: $gold-dim;
+    color: $subtle;
+
+    &:hover:not(:disabled) {
+      color: $text;
+      border-color: $gold;
+      background: rgba(201, 168, 76, 0.18);
+    }
+  }
+
+  &--wishlist-active {
+    border-color: $gold;
+    color: $gold-lt;
+    background: rgba(201, 168, 76, 0.22);
+  }
+}
+
+// ─── Secure note ──────────────────────────────────────────────────────────────
+.pd-secure {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: $muted;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+// ─── Keyframes ────────────────────────────────────────────────────────────────
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

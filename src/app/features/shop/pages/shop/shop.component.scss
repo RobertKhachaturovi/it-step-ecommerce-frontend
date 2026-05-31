@@ -1,0 +1,1009 @@
+$bg: #07070f;
+$card: rgba(15, 15, 26, 0.88);
+$gold: #c9a84c;
+$gold-lt: #e8c97a;
+$gold-dim: rgba(201, 168, 76, 0.13);
+$gold-glow: rgba(201, 168, 76, 0.22);
+$text: rgba(255, 255, 255, 0.92);
+$muted: rgba(255, 255, 255, 0.45);
+$subtle: rgba(255, 255, 255, 0.62);
+$border: rgba(255, 255, 255, 0.08);
+$border-g: rgba(201, 168, 76, 0.28);
+$green: #6ee7a0;
+$green-bg: rgba(52, 211, 153, 0.12);
+$green-border: rgba(52, 211, 153, 0.35);
+$red: #fca5a5;
+$red-bg: rgba(248, 113, 113, 0.12);
+$red-border: rgba(248, 113, 113, 0.35);
+$ease: cubic-bezier(0.4, 0, 0.2, 1);
+$lift: cubic-bezier(0.22, 1, 0.36, 1);
+
+@mixin glass($bg: $card) {
+  background: $bg;
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+// ─── Page ────────────────────────────────────────────────────────────────────
+
+.shop-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 5.5rem 1.25rem 5rem;
+  background: $bg;
+  color: $text;
+  font-family: 'Montserrat', sans-serif;
+  overflow-x: hidden;
+
+  &__glow-tr,
+  &__glow-bl {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &__glow-tr {
+    top: -18%;
+    right: -12%;
+    width: 58%;
+    height: 58%;
+    background: radial-gradient(circle, rgba(201, 168, 76, 0.08) 0%, transparent 65%);
+  }
+
+  &__glow-bl {
+    bottom: -12%;
+    left: -14%;
+    width: 44%;
+    height: 44%;
+    background: radial-gradient(circle, rgba(201, 168, 76, 0.045) 0%, transparent 60%);
+  }
+
+  &__container {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+}
+
+// ─── Hero ─────────────────────────────────────────────────────────────────────
+
+.shop-hero {
+  margin-bottom: 2.25rem;
+  animation: shopFadeUp 0.7s $lift both;
+
+  &__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: $gold;
+    margin-bottom: 0.75rem;
+  }
+
+  &__line {
+    display: inline-block;
+    width: 1.75rem;
+    height: 1px;
+    background: linear-gradient(90deg, $gold, transparent);
+    opacity: 0.75;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    em {
+      font-style: normal;
+      color: $gold-lt;
+    }
+  }
+
+  &__subtitle {
+    margin: 0.75rem 0 0;
+    max-width: 520px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: $muted;
+  }
+}
+
+// ─── Layout ───────────────────────────────────────────────────────────────────
+
+.shop-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+// ─── Filters toggle (mobile) ──────────────────────────────────────────────────
+
+.shop-filters-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin-bottom: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  border: 1px solid $border-g;
+  background: $gold-dim;
+  color: $subtle;
+  font-family: inherit;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.28s $ease;
+
+  &:hover {
+    color: $text;
+    border-color: $gold;
+    background: rgba(201, 168, 76, 0.18);
+  }
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $gold-lt;
+    box-shadow: 0 0 8px $gold-glow;
+  }
+}
+
+// ─── Filters panel ────────────────────────────────────────────────────────────
+
+.shop-filters {
+  @include glass();
+  border: 1px solid $border;
+  border-radius: 1.125rem;
+  padding: 1.35rem;
+  position: sticky;
+  top: 5.5rem;
+  animation: shopFadeUp 0.65s $lift 0.08s both;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid $border;
+
+    h2 {
+      margin: 0.2rem 0 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+
+  &__label {
+    display: block;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: $gold;
+  }
+
+  &__reset {
+    border: none;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $gold-lt;
+    cursor: pointer;
+    transition: opacity 0.2s $ease;
+
+    &:hover {
+      opacity: 0.75;
+    }
+  }
+
+  &__form {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  &__field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  &__field-label {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $subtle;
+  }
+
+  &__input-wrap,
+  &__select-wrap {
+    position: relative;
+  }
+
+  &__input-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $muted;
+    pointer-events: none;
+  }
+
+  &__chevron {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $gold;
+    pointer-events: none;
+  }
+
+  input[type='text'],
+  input[type='search'],
+  input[type='number'],
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    padding: 0.6rem 2.25rem 0.6rem 0.85rem;
+    border-radius: 0.7rem;
+    border: 1px solid $border;
+    background: rgba(8, 8, 16, 0.85);
+    color: $text;
+    font-family: inherit;
+    font-size: 0.8rem;
+    outline: none;
+    appearance: none;
+    transition:
+      border-color 0.25s $ease,
+      box-shadow 0.25s $ease,
+      background 0.25s $ease;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: rgba(201, 168, 76, 0.35);
+    }
+
+    &:focus {
+      border-color: $gold;
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.14);
+      background: rgba(10, 10, 18, 0.95);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  input[type='search'],
+  input[type='text'] {
+    padding-left: 2.35rem;
+  }
+
+  // ── Divider ────────────────────────────────────────────────────────────────
+
+  &__divider {
+    height: 1px;
+    background: $border;
+    margin: 0.1rem 0;
+  }
+
+  // ── Price Range ────────────────────────────────────────────────────────────
+
+  &__price-range {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  &__range-track {
+    position: relative;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    margin: 0.75rem 0.5rem;
+  }
+
+  &__range-fill {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: $gold;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  &__range-input {
+    position: absolute;
+    width: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 4px;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 0;
+    min-height: unset;
+    appearance: none;
+    -webkit-appearance: none;
+    pointer-events: none;
+    box-shadow: none;
+
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: $gold-lt;
+      border: 2px solid $bg;
+      cursor: pointer;
+      pointer-events: all;
+      box-shadow: 0 2px 10px rgba(201, 168, 76, 0.45);
+      transition: transform 0.15s $ease, box-shadow 0.15s $ease;
+    }
+
+    &::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: $gold-lt;
+      border: 2px solid $bg;
+      cursor: pointer;
+      pointer-events: all;
+      box-shadow: 0 2px 10px rgba(201, 168, 76, 0.45);
+    }
+
+    &:focus::-webkit-slider-thumb {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.2);
+    }
+
+    &--min {
+      z-index: 3;
+    }
+
+    &--max {
+      z-index: 4;
+    }
+  }
+
+  &__price-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__price-sep {
+    font-size: 0.75rem;
+    color: $muted;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  &__price-input-box {
+    position: relative;
+
+    input[type='number'] {
+      padding-left: 1.6rem;
+      padding-right: 0.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      min-height: 2.2rem;
+
+      // Hide spinner arrows
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      -moz-appearance: textfield;
+    }
+  }
+
+  &__price-prefix {
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.72rem;
+    color: $gold;
+    pointer-events: none;
+    font-weight: 600;
+  }
+
+  // ── Quick filter checkboxes ────────────────────────────────────────────────
+
+  &__quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  &__quick-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.6rem;
+    border: 1px solid $border;
+    background: rgba(8, 8, 16, 0.5);
+    font-size: 0.72rem;
+    color: $subtle;
+    cursor: pointer;
+    transition: border-color 0.2s $ease, color 0.2s $ease, background 0.2s $ease;
+    user-select: none;
+
+    input[type='checkbox'] {
+      display: none;
+    }
+
+    &:hover {
+      border-color: $border-g;
+      color: $text;
+    }
+
+    &--active {
+      border-color: $border-g;
+      background: $gold-dim;
+      color: $gold-lt;
+    }
+  }
+
+  &__quick-box {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(201, 168, 76, 0.35);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s $ease, border-color 0.15s $ease;
+
+    .shop-filters__quick-label--active & {
+      background: $gold;
+      border-color: $gold;
+
+      &::after {
+        content: '';
+        display: block;
+        width: 4px;
+        height: 7px;
+        border: 1.5px solid $bg;
+        border-top: none;
+        border-left: none;
+        transform: rotate(45deg) translateY(-1px);
+      }
+    }
+  }
+
+  // ── Apply button ───────────────────────────────────────────────────────────
+
+  &__apply {
+    margin-top: 0.15rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background: $gold;
+    color: $bg;
+    font-family: inherit;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 6px 24px $gold-glow;
+    transition: all 0.28s $ease;
+
+    &:hover {
+      background: $gold-lt;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// ─── Shop content ─────────────────────────────────────────────────────────────
+
+.shop-content {
+  min-width: 0;
+  animation: shopFadeUp 0.65s $lift 0.12s both;
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid $border;
+  }
+
+  &__count {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $muted;
+
+    span {
+      color: $gold-lt;
+      font-weight: 700;
+    }
+  }
+}
+
+// ─── Products grid ────────────────────────────────────────────────────────────
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+
+  &--loading {
+    pointer-events: none;
+  }
+}
+
+// ─── Product card ─────────────────────────────────────────────────────────────
+
+.product-card {
+  @include glass();
+  border: 1px solid $border;
+  border-radius: 1.125rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: shopFadeUp 0.55s $lift both;
+  transition:
+    transform 0.35s $lift,
+    border-color 0.35s $ease,
+    box-shadow 0.35s $ease;
+
+  &:hover:not(&--out) {
+    transform: translateY(-6px);
+    border-color: $border-g;
+    box-shadow:
+      0 22px 48px rgba(0, 0, 0, 0.45),
+      0 0 32px rgba(201, 168, 76, 0.1);
+
+    .product-card__img {
+      transform: scale(1.06);
+    }
+
+    .product-card__overlay {
+      opacity: 1;
+    }
+  }
+
+  &--out {
+    opacity: 0.82;
+
+    .product-card__media {
+      filter: grayscale(0.35);
+    }
+  }
+
+  &--skeleton {
+    aspect-ratio: 3 / 2.8;
+    background: linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0.04) 8%,
+      rgba(255, 255, 255, 0.1) 18%,
+      rgba(255, 255, 255, 0.04) 33%
+    );
+    background-size: 200% 100%;
+    animation: shopShimmer 1.4s linear infinite;
+  }
+
+  &__link {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &__media {
+    position: relative;
+    margin: 0.75rem 0.75rem 0;
+    border-radius: 0.875rem;
+    overflow: hidden;
+    background: radial-gradient(circle at top, rgba(255, 255, 255, 0.07), transparent 62%);
+  }
+
+  &__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 2.2;
+    object-fit: cover;
+    transition: transform 0.55s $lift;
+  }
+
+  &__placeholder {
+    aspect-ratio: 4 / 2.2;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: $subtle;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.45));
+    opacity: 0;
+    transition: opacity 0.35s $ease;
+    pointer-events: none;
+  }
+
+  &__badges {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    z-index: 2;
+  }
+
+  &__badge {
+    padding: 0.28rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+
+    &--in {
+      background: $green-bg;
+      border: 1px solid $green-border;
+      color: $green;
+    }
+
+    &--out {
+      background: $red-bg;
+      border: 1px solid $red-border;
+      color: $red;
+    }
+
+    &--sale {
+      background: rgba(201, 168, 76, 0.18);
+      border: 1px solid $border-g;
+      color: $gold-lt;
+    }
+  }
+
+  &__body {
+    padding: 0.75rem 0.85rem 0.6rem;
+    display: grid;
+    gap: 0.3rem;
+    flex: 1;
+  }
+
+  &__brand {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: $gold;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: $muted;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.15rem;
+  }
+
+  &__price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  &__price {
+    font-size: 1rem;
+    font-weight: 700;
+    color: $gold-lt;
+  }
+
+  &__price-orig {
+    font-size: 0.72rem;
+    color: $muted;
+    text-decoration: line-through;
+  }
+
+  &__rating {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 168, 76, 0.45);
+    background: rgba(201, 168, 76, 0.08);
+    font-size: 0.68rem;
+    color: $gold-lt;
+  }
+
+  &__rating-icon {
+    font-size: 0.72rem;
+    color: #ffd36b;
+  }
+
+  &__add-btn {
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.72rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background: $gold;
+    color: $bg;
+    font-family: inherit;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 6px 20px $gold-glow;
+    transition: all 0.28s $ease;
+
+    &:hover:not(:disabled):not(&--disabled) {
+      background: $gold-lt;
+      transform: translateY(-1px);
+    }
+
+    &:disabled,
+    &--disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.35);
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+  }
+}
+
+// ─── States ───────────────────────────────────────────────────────────────────
+
+.shop-state {
+  @include glass();
+  border: 1px solid $border-g;
+  border-radius: 1.125rem;
+  padding: 3rem 2rem;
+  text-align: center;
+
+  &--error {
+    border-color: $red-border;
+    background: rgba(248, 113, 113, 0.05);
+
+    p {
+      color: $red;
+    }
+  }
+
+  &--empty {
+    animation: shopFadeUp 0.55s $lift both;
+  }
+
+  &__glyph {
+    font-size: 2rem;
+    color: $gold;
+    margin-bottom: 0.75rem;
+    opacity: 0.8;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  small {
+    display: block;
+    color: $muted;
+    font-size: 0.78rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
+// ─── Buttons ──────────────────────────────────────────────────────────────────
+
+.shop-btn {
+  display: inline-flex;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: none;
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.28s $ease;
+
+  &--gold {
+    background: $gold;
+    color: $bg;
+    box-shadow: 0 6px 20px $gold-glow;
+
+    &:hover {
+      background: $gold-lt;
+    }
+  }
+
+  &--ghost {
+    border: 1px solid $border-g;
+    background: $gold-dim;
+    color: $subtle;
+
+    &:hover {
+      color: $text;
+      border-color: $gold;
+    }
+  }
+}
+
+// ─── Pagination ───────────────────────────────────────────────────────────────
+
+.shop-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid $border;
+
+  &__btn {
+    padding: 0.65rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid $border-g;
+    background: $gold-dim;
+    color: $subtle;
+    font-family: inherit;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.28s $ease;
+
+    &:hover:not(:disabled) {
+      color: $text;
+      border-color: $gold;
+      background: rgba(201, 168, 76, 0.18);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  &__info {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+}
+
+// ─── Animations ───────────────────────────────────────────────────────────────
+
+@keyframes shopFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shopShimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+// ─── Responsive ───────────────────────────────────────────────────────────────
+
+@media (max-width: 1100px) {
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-filters-toggle {
+    display: inline-flex;
+    grid-column: 1 / -1;
+  }
+
+  .shop-filters {
+    position: static;
+    display: none;
+    margin-bottom: 0.5rem;
+
+    &--open {
+      display: block;
+      animation: shopFadeUp 0.4s $lift both;
+    }
+  }
+}
+
+@media (max-width: 540px) {
+  .shop-page {
+    padding-top: 5rem;
+  }
+
+  .products-grid {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .shop-pager {
+    flex-wrap: wrap;
+  }
+}

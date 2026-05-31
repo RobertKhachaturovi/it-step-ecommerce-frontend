@@ -32,8 +32,8 @@
         variant="primary"
         size="lg"
         [fullWidth]="true"
-        [loading]="isLoading"
-        [disabled]="loginForm.invalid || isLoading"
+        [loading]="isLoading()"
+        [disabled]="loginForm.invalid || isLoading()"
       >
         Sign In
       </app-button>

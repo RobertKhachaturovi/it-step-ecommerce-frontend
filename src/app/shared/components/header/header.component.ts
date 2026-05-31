@@ -1,16 +1,18 @@
 import {
+  ChangeDetectionStrategy,
   Component,
-  HostListener,
-  OnDestroy,
   computed,
+  DestroyRef,
+  HostListener,
   inject,
   signal
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
+import { CommonModule } from '@angular/common';
 
 export interface NavLink {
   label: string;
@@ -20,32 +22,50 @@ export interface NavLink {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './header.component.html',
-  styleUrl: './header.component.scss'
+  styleUrl: './header.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class HeaderComponent implements OnDestroy {
+export class HeaderComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly tokenStorage = inject(TokenStorageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly isScrolled = signal(false);
   readonly menuOpen = signal(false);
   readonly isAuthenticated = computed(() => this.tokenStorage.hasValidSession());
 
-  readonly guestLinks: NavLink[] = [
+  private readonly guestLinks: NavLink[] = [
     { label: 'Sign In', path: '/login' },
     { label: 'Register', path: '/register' }
   ];
 
-  readonly authLinks: NavLink[] = [
+  private readonly authLinks: NavLink[] = [
     { label: 'Home', path: '/home' },
+    { label: 'Shop', path: '/shop' },
+    { label: 'Wishlist', path: '/wishlist' },
+    { label: 'Cart', path: '/cart' },
     { label: 'Profile', path: '/profile' }
   ];
 
-  private readonly routerSub = this.router.events
-    .pipe(filter((event) => event instanceof NavigationEnd))
-    .subscribe(() => this.closeMenu());
+  readonly currentLinks = computed(() =>
+    this.isAuthenticated() ? this.authLinks : this.guestLinks
+  );
+
+  readonly ctaPath = computed(() => (this.isAuthenticated() ? '/shop' : '/register'));
+
+  readonly ctaLabel = computed(() => (this.isAuthenticated() ? 'Shop Now' : 'Get Started'));
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.closeMenu());
+  }
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
@@ -57,23 +77,6 @@ export class HeaderComponent implements OnDestroy {
     if (this.menuOpen()) {
       this.closeMenu();
     }
-  }
-
-  ngOnDestroy(): void {
-    this.routerSub.unsubscribe();
-    document.body.classList.remove('header-menu-open');
-  }
-
-  currentLinks(): NavLink[] {
-    return this.isAuthenticated() ? this.authLinks : this.guestLinks;
-  }
-
-  ctaPath(): string {
-    return this.isAuthenticated() ? '/home' : '/register';
-  }
-
-  ctaLabel(): string {
-    return this.isAuthenticated() ? 'Shop Now' : 'Get Started';
   }
 
   toggleMenu(): void {

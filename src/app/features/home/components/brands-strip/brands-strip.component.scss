@@ -1,0 +1,261 @@
+$strip-bg: #0b0b14;
+$card-bg: rgba(255, 255, 255, 0.035);
+$card-border: rgba(255, 255, 255, 0.09);
+$text-main: rgba(255, 255, 255, 0.92);
+$text-muted: rgba(255, 255, 255, 0.58);
+$gold: #c9a84c;
+$gold-soft: rgba(201, 168, 76, 0.32);
+$luxury-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.brands-strip {
+  position: relative;
+  padding: clamp(2rem, 4vw, 2.75rem) 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(201, 168, 76, 0.14), transparent 34%),
+    radial-gradient(circle at 82% 88%, rgba(201, 168, 76, 0.08), transparent 30%),
+    linear-gradient(180deg, rgba(8, 8, 14, 0.98), $strip-bg);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(2.5rem, 10vw, 9rem);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  &::before {
+    left: 0;
+    background: linear-gradient(90deg, rgba(10, 10, 18, 0.98), rgba(10, 10, 18, 0));
+  }
+
+  &::after {
+    right: 0;
+    background: linear-gradient(270deg, rgba(10, 10, 18, 0.98), rgba(10, 10, 18, 0));
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.4rem;
+    margin-bottom: clamp(1rem, 2.5vw, 1.35rem);
+    padding-inline: 1rem;
+  }
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 168, 76, 0.42);
+    color: rgba(233, 207, 136, 0.96);
+    background: rgba(201, 168, 76, 0.1);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 0.64rem;
+    font-weight: 700;
+    box-shadow: 0 0 24px rgba(201, 168, 76, 0.12);
+  }
+
+  &__title {
+    margin: 0;
+    color: $text-main;
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: $text-muted;
+    font-size: clamp(0.78rem, 1.4vw, 0.86rem);
+    line-height: 1.55;
+    max-width: min(90vw, 580px);
+  }
+
+  &__loading {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    padding-inline: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__skeleton {
+    width: clamp(120px, 18vw, 170px);
+    height: 58px;
+    border-radius: 16px;
+    border: 1px solid $card-border;
+    background: linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0.05) 8%,
+      rgba(255, 255, 255, 0.14) 18%,
+      rgba(255, 255, 255, 0.05) 33%
+    );
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s linear infinite;
+  }
+
+  &__error {
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.84rem;
+    padding-inline: 1rem;
+
+    button {
+      border: 1px solid rgba(201, 168, 76, 0.45);
+      background: rgba(201, 168, 76, 0.1);
+      color: #e9cf88;
+      border-radius: 999px;
+      padding: 0.38rem 0.9rem;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.28s $luxury-ease;
+
+      &:hover {
+        background: rgba(201, 168, 76, 0.2);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      }
+    }
+  }
+
+  &__marquee {
+    overflow: hidden;
+    width: 100%;
+    padding: 0.35rem 0;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      rgba(0, 0, 0, 1) 10%,
+      rgba(0, 0, 0, 1) 90%,
+      transparent 100%
+    );
+
+    &:hover .brands-strip__track {
+      animation-play-state: paused;
+    }
+  }
+
+  &__rail {
+    display: flex;
+    width: max-content;
+    justify-content: center;
+  }
+
+  &__track {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.7rem, 1.6vw, 1.05rem);
+    width: max-content;
+    padding-inline: 0.9rem;
+    animation: brandsScroll 36s linear infinite;
+    will-change: transform;
+  }
+
+  &__card {
+    min-width: clamp(130px, 17vw, 185px);
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 0.62rem;
+    border-radius: 16px;
+    border: 1px solid $card-border;
+    background: linear-gradient(135deg, $card-bg, rgba(255, 255, 255, 0.02));
+    backdrop-filter: blur(10px);
+    padding: 0.5rem 0.78rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    transition:
+      transform 0.32s $luxury-ease,
+      border-color 0.32s $luxury-ease,
+      box-shadow 0.32s $luxury-ease;
+
+    &:hover {
+      transform: translateY(-3px) scale(1.02);
+      border-color: rgba(201, 168, 76, 0.48);
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.32),
+        0 0 24px rgba(201, 168, 76, 0.18);
+    }
+  }
+
+  &__logo-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(201, 168, 76, 0.12));
+    box-shadow: inset 0 0 12px rgba(201, 168, 76, 0.08);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  &__initials {
+    color: #e3c57b;
+    font-weight: 700;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+  }
+
+  &__name {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 120px;
+  }
+}
+
+@keyframes brandsScroll {
+  from {
+    transform: translateX(-25%);
+  }
+
+  to {
+    transform: translateX(-75%);
+  }
+}
+
+@keyframes skeletonShimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brands-strip__track {
+    animation: none;
+    transform: none;
+  }
+}

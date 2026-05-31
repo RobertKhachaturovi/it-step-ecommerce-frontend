@@ -1,0 +1,187 @@
+<section class="product-details">
+
+  @if (loading()) {
+  <div class="product-details__loading">
+    <div class="product-details__spinner"></div>
+    <span>Loading product...</span>
+  </div>
+  } @else if (error()) {
+  <div class="product-details__error">
+    <p>{{ error() }}</p>
+  </div>
+  } @else if (product(); as p) {
+
+  <div class="product-details__content">
+
+    <!-- ── Carousel ───────────────────────── -->
+    <div class="pd-carousel">
+      <div class="pd-main-img-wrap">
+
+        <img class="pd-main-img" [class.fading]="imgFading()" [src]="activeImageUrl()" [alt]="p.name" width="700"
+          height="700" fetchpriority="high" decoding="async" />
+
+        <div class="pd-img-overlay"></div>
+
+        @if (images().length > 1) {
+        <button class="pd-carousel-btn prev" [class.hidden]="activeIndex() === 0" (click)="prevImage()"
+          aria-label="Previous image">&#8592;</button>
+
+        <button class="pd-carousel-btn next" [class.hidden]="activeIndex() === images().length - 1"
+          (click)="nextImage()" aria-label="Next image">&#8594;</button>
+        }
+      </div>
+
+      @if (images().length > 1) {
+      <!-- Dots -->
+      <div class="pd-dots">
+        @for (img of images(); track $index) {
+        <button class="pd-dot" [class.active]="$index === activeIndex()" (click)="goTo($index)"
+          [attr.aria-label]="'Image ' + ($index + 1)"></button>
+        }
+      </div>
+
+      <!-- Thumbnails -->
+      <div class="pd-thumbs">
+        @for (img of images(); track $index) {
+        <img class="pd-thumb" [class.active]="$index === activeIndex()" [src]="img" [alt]="'Thumbnail ' + ($index + 1)"
+          (click)="goTo($index)" />
+        }
+      </div>
+      }
+    </div>
+
+    <!-- ── Info panel ──────────────────────── -->
+    <div class="pd-info">
+
+      <div class="pd-eyebrow">
+        <span class="pd-eyebrow-line"></span>
+        {{ p.categoryName }}
+      </div>
+
+      @if (p.brandName) {
+      <p class="pd-brand">{{ p.brandName }}</p>
+      }
+
+      <h1 class="pd-name">{{ p.name }}</h1>
+
+      <!-- Rating -->
+      @if (productRating()) {
+      <div class="pd-rating" [attr.aria-label]="'Rating: ' + productRating() + ' out of 5'">
+        <div class="pd-stars">
+          @for (star of starArray(); track $index) {
+          <span class="pd-star" [class.half]="star === 0.5" [class.empty]="star === 0">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <polygon class="star-bg"
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              <polygon class="star-fill"
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </span>
+          }
+        </div>
+        <span class="pd-rating-score">{{ productRating() }}</span>
+        @if (productReviewsCount()) {
+        <span class="pd-rating-count">({{ productReviewsCount() }} reviews)</span>
+        }
+      </div>
+      }
+
+      <!-- Price -->
+      <div class="pd-price-wrap">
+        <div class="pd-price">
+          <sup>$</sup>{{ p.discountPrice ?? p.price }}
+        </div>
+        @if (p.discountPrice && p.discountPrice < p.price) { <div class="pd-price-orig">${{ p.price }}
+      </div>
+      <span class="pd-discount">−{{ discountPercent() }}%</span>
+      }
+    </div>
+
+    <!-- Stock -->
+    <div
+      class="pd-stock"
+      [class.pd-stock--in]="stockInfo().tone === 'in'"
+      [class.pd-stock--low]="stockInfo().tone === 'low'"
+      [class.pd-stock--out]="stockInfo().tone === 'out'"
+      role="status"
+    >
+      <span class="pd-stock__dot" aria-hidden="true"></span>
+      {{ stockInfo().label }}
+    </div>
+
+    <!-- Description -->
+    @if (p.description) {
+    <p class="pd-desc">{{ p.description }}</p>
+    }
+
+    <!-- Colors -->
+    @if (p.colors && p.colors.length) {
+    <p class="pd-section-label">Colour</p>
+    <div class="pd-colors">
+      @for (color of p.colors; track color) {
+      <button class="pd-color-btn" [class.active]="selectedColor() === color" [style.background]="color"
+        [attr.aria-label]="color" [title]="color" (click)="selectedColor.set(color)"></button>
+      }
+    </div>
+    }
+
+    <!-- Sizes -->
+    @if (p.sizes && p.sizes.length) {
+    <p class="pd-section-label">Size</p>
+    <div class="pd-sizes">
+      @for (size of p.sizes; track size) {
+      <button class="pd-size-btn" [class.active]="selectedSize() === size" (click)="selectedSize.set(size)">{{ size
+        }}</button>
+      }
+    </div>
+    }
+
+    <!-- Actions -->
+    <div class="pd-actions">
+      <button class="pd-btn pd-btn--gold" (click)="addToCart()" [disabled]="adding() || !isInStock()">
+        @if (!isInStock()) {
+          Out of Stock
+        } @else if (adding()) {
+          Adding...
+        } @else if (addedSuccess()) {
+          ✓ Added
+        } @else {
+          Add to Cart
+        }
+      </button>
+      <button
+        class="pd-btn pd-btn--ghost"
+        [class.pd-btn--wishlist-active]="inWishlist()"
+        type="button"
+        (click)="toggleWishlist()"
+        [disabled]="wishlistBusy()"
+      >
+        {{
+          wishlistBusy()
+            ? 'Saving…'
+            : inWishlist()
+              ? '♥ In Wishlist'
+              : 'Wishlist'
+        }}
+      </button>
+    </div>
+
+    <div class="pd-secure">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+      Secure checkout &nbsp;·&nbsp; Free returns &nbsp;·&nbsp; 2‑year warranty
+    </div>
+
+  </div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div class="product-details__reviews">
+    <app-reviews [productId]="p.id" />
+  </div>
+  }
+
+</section>
