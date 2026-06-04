@@ -5,7 +5,7 @@ import {
   DestroyRef,
   inject,
   OnInit,
-  signal
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
@@ -20,7 +20,7 @@ import { ProductImagePipe } from '../../../../shared/pipes/product-image.pipe';
   imports: [DecimalPipe, RouterLink, ProductImagePipe],
   templateUrl: './top-rated-products.component.html',
   styleUrl: './top-rated-products.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TopRatedProductsComponent implements OnInit {
   private readonly productService = inject(ProductService);
@@ -31,15 +31,26 @@ export class TopRatedProductsComponent implements OnInit {
   readonly hasProducts = computed(() => this.products().length > 0);
 
   ngOnInit(): void {
+    this.loading.set(true);
+
     this.productService
-      .getProducts({ page: 1, pageSize: 8, sortBy: 'ratingDesc', minRating: 4 })
+      .getProducts({
+        page: 1,
+        pageSize: 8,
+        sortBy: 'ratingDesc',
+        minRating: 4,
+      })
       .pipe(
         finalize(() => this.loading.set(false)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: (res) => this.products.set(res.value.items ?? []),
-        error: () => this.products.set([])
+        next: (res) => {
+          this.products.set(res?.value?.items ?? []);
+        },
+        error: () => {
+          this.products.set([]);
+        },
       });
-  }
+  }2
 }
