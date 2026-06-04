@@ -27,13 +27,13 @@
       </p>
 
       <div class="home-hero__actions">
-        <button class="home-hero__btn home-hero__btn--gold" routerLink="/shop">
+        <a class="home-hero__btn home-hero__btn--gold" routerLink="/shop">
           Shop Now
-        </button>
+        </a>
 
-        <button class="home-hero__btn home-hero__btn--glass">
+        <a class="home-hero__btn home-hero__btn--glass" routerLink="/shop" [queryParams]="{ sortBy: 'newest' }">
           New Collection
-        </button>
+        </a>
       </div>
 
     </div>
