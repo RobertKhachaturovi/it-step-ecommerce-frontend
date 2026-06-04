@@ -1,6 +1,6 @@
 <section class="brands-strip" aria-label="Featured brands">
   <div class="brands-strip__inner">
-    <div class="brands-strip__header">
+    <div class="brands-strip__header" appReveal>
       <span class="brands-strip__label">Brands</span>
       <h2 class="brands-strip__title">Our Premium Brands</h2>
       <p class="brands-strip__subtitle">
@@ -20,7 +20,7 @@
         <button type="button" (click)="retry()">Retry</button>
       </div>
     } @else if (brands().length > 0) {
-      <div class="brands-strip__marquee">
+      <div class="brands-strip__marquee" appReveal [delay]="120">
         <div class="brands-strip__rail">
           <div class="brands-strip__track">
             @for (brand of loopBrands(); track trackByIndex($index)) {

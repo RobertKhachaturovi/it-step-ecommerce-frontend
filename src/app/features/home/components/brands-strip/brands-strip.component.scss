@@ -1,21 +1,21 @@
-$strip-bg: #0b0b14;
+@use '../../styles/tokens' as *;
+
+$strip-bg: $home-bg-elevated;
 $card-bg: rgba(255, 255, 255, 0.035);
-$card-border: rgba(255, 255, 255, 0.09);
-$text-main: rgba(255, 255, 255, 0.92);
-$text-muted: rgba(255, 255, 255, 0.58);
-$gold: #c9a84c;
+$card-border: $home-border;
+$text-main: $home-text;
+$text-muted: $home-muted;
+$gold: $home-gold;
 $gold-soft: rgba(201, 168, 76, 0.32);
-$luxury-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$luxury-ease: $home-ease;
 
 .brands-strip {
   position: relative;
   padding: clamp(2rem, 4vw, 2.75rem) 0;
-  background:
-    radial-gradient(circle at 18% 12%, rgba(201, 168, 76, 0.14), transparent 34%),
+  background: radial-gradient(circle at 18% 12%, rgba(201, 168, 76, 0.14), transparent 34%),
     radial-gradient(circle at 82% 88%, rgba(201, 168, 76, 0.08), transparent 30%),
     linear-gradient(180deg, rgba(8, 8, 14, 0.98), $strip-bg);
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+
   overflow: hidden;
 
   &::before,
@@ -167,7 +167,8 @@ $luxury-ease: cubic-bezier(0.22, 1, 0.36, 1);
     gap: clamp(0.7rem, 1.6vw, 1.05rem);
     width: max-content;
     padding-inline: 0.9rem;
-    animation: brandsScroll 36s linear infinite;
+    /* შეცვლილია დრო და უსასრულო წრედი */
+    animation: brandsScroll 30s linear infinite;
     will-change: transform;
   }
 
@@ -183,17 +184,13 @@ $luxury-ease: cubic-bezier(0.22, 1, 0.36, 1);
     backdrop-filter: blur(10px);
     padding: 0.5rem 0.78rem;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-    transition:
-      transform 0.32s $luxury-ease,
-      border-color 0.32s $luxury-ease,
+    transition: transform 0.32s $luxury-ease, border-color 0.32s $luxury-ease,
       box-shadow 0.32s $luxury-ease;
 
     &:hover {
       transform: translateY(-3px) scale(1.02);
       border-color: rgba(201, 168, 76, 0.48);
-      box-shadow:
-        0 14px 30px rgba(0, 0, 0, 0.32),
-        0 0 24px rgba(201, 168, 76, 0.18);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32), 0 0 24px rgba(201, 168, 76, 0.18);
     }
   }
 
@@ -237,13 +234,13 @@ $luxury-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
+/* გასწორებული ანიმაცია უწყვეტი მოძრაობისთვის */
 @keyframes brandsScroll {
-  from {
-    transform: translateX(-25%);
+  0% {
+    transform: translateX(0);
   }
-
-  to {
-    transform: translateX(-75%);
+  100% {
+    transform: translateX(-50%);
   }
 }
 
