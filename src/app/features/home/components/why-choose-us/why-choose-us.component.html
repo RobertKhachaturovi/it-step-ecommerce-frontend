@@ -1,0 +1,19 @@
+<section class="home-features" aria-labelledby="features-heading">
+  <div class="home-features__container" appReveal>
+    <header class="home-section__header">
+      <span class="home-section__eyebrow">Why Us</span>
+      <h2 id="features-heading" class="home-section__title">Why Choose Us</h2>
+      <p class="home-section__subtitle">A premium shopping experience built on trust, quality, and exceptional service.</p>
+    </header>
+
+    <div class="home-features__grid">
+      @for (feature of features; track feature.title; let i = $index) {
+        <article class="home-features__card" appReveal [delay]="i * 90">
+          <span class="home-features__icon" aria-hidden="true">{{ feature.icon }}</span>
+          <h3 class="home-features__title">{{ feature.title }}</h3>
+          <p class="home-features__desc">{{ feature.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
