@@ -1,13 +1,64 @@
-<app-hero-section />
+<div class="home-page">
+  <app-hero-section />
 
-@defer (on viewport) {
-  <app-brands-strip />
-} @placeholder {
-  <div class="home-defer-placeholder" aria-hidden="true"></div>
-}
+  @defer (on viewport) {
+    <app-brands-strip />
+  } @placeholder {
+    <div class="home-page__placeholder" aria-hidden="true"></div>
+  }
 
-@defer (on viewport) {
-  <app-top-rated-products />
-} @placeholder {
-  <div class="home-defer-placeholder home-defer-placeholder--tall" aria-hidden="true"></div>
-}
+  @defer (on viewport) {
+    <app-featured-categories />
+  } @placeholder {
+    <div class="home-page__placeholder home-page__placeholder--tall" aria-hidden="true"></div>
+  }
+
+  @defer (on viewport) {
+    <app-home-products-section
+      sectionId="top-rated"
+      eyebrow="Curated"
+      title="Top Rated"
+      subtitle="Most loved pieces from our luxury collection."
+      [query]="{ page: 1, pageSize: 8, sortBy: 'ratingDesc', minRating: 4 }"
+    />
+  } @placeholder {
+    <div class="home-page__placeholder home-page__placeholder--tall" aria-hidden="true"></div>
+  }
+
+  @defer (on viewport) {
+    <app-home-products-section
+      sectionId="new-arrivals"
+      eyebrow="Just In"
+      title="New Arrivals"
+      subtitle="Fresh drops and the latest styles, added weekly."
+      variant="alt"
+      [query]="{ page: 1, pageSize: 8, sortBy: 'newest' }"
+    />
+  } @placeholder {
+    <div class="home-page__placeholder home-page__placeholder--tall" aria-hidden="true"></div>
+  }
+
+  @defer (on viewport) {
+    <app-promo-banner />
+  } @placeholder {
+    <div class="home-page__placeholder" aria-hidden="true"></div>
+  }
+
+  @defer (on viewport) {
+    <app-why-choose-us />
+  } @placeholder {
+    <div class="home-page__placeholder home-page__placeholder--medium" aria-hidden="true"></div>
+  }
+
+  @defer (on viewport) {
+    <app-testimonials />
+  } @placeholder {
+    <div class="home-page__placeholder home-page__placeholder--medium" aria-hidden="true"></div>
+  }
+
+  @defer (on viewport) {
+    <app-newsletter />
+  } @placeholder {
+    <div class="home-page__placeholder" aria-hidden="true"></div>
+  }
+</div>

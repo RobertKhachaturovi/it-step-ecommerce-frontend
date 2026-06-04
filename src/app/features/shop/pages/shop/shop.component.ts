@@ -38,7 +38,7 @@ export class ShopComponent implements OnInit {
 
   // ── Price range constants ──────────────────────────────────────────────────
   readonly PRICE_MIN = 0;
-  readonly PRICE_MAX = 9999;
+  readonly PRICE_MAX = 1000;
   readonly PRICE_STEP = 10; // minimum gap between min and max
 
   // ── Signals ───────────────────────────────────────────────────────────────
@@ -64,13 +64,13 @@ export class ShopComponent implements OnInit {
   readonly addingIds = computed(() => this.addingProductIds());
 
   /** Left offset % for the range fill bar */
-  readonly priceMinPercent = computed(() =>
-    ((this.priceMin() - this.PRICE_MIN) / (this.PRICE_MAX - this.PRICE_MIN)) * 100,
+  readonly priceMinPercent = computed(
+    () => ((this.priceMin() - this.PRICE_MIN) / (this.PRICE_MAX - this.PRICE_MIN)) * 100
   );
 
   /** Width % for the range fill bar */
-  readonly priceRangeWidth = computed(() =>
-    ((this.priceMax() - this.priceMin()) / (this.PRICE_MAX - this.PRICE_MIN)) * 100,
+  readonly priceRangeWidth = computed(
+    () => ((this.priceMax() - this.priceMin()) / (this.PRICE_MAX - this.PRICE_MIN)) * 100
   );
 
   // ── Static options ────────────────────────────────────────────────────────
@@ -106,21 +106,20 @@ export class ShopComponent implements OnInit {
 
   readonly hasActiveFilters = computed(() => {
     const raw = this.filtersForm.getRawValue();
-    const priceChanged =
-      this.priceMin() > this.PRICE_MIN || this.priceMax() < this.PRICE_MAX;
+    const priceChanged = this.priceMin() > this.PRICE_MIN || this.priceMax() < this.PRICE_MAX;
 
     return Boolean(
       raw.searchQuery?.trim() ||
-      raw.categoryId ||
-      raw.brandId ||
-      raw.gender ||
-      raw.availability ||
-      raw.discountOnly ||
-      raw.isFeatured ||
-      raw.isOnSale ||
-      raw.inStock ||
-      priceChanged ||
-      (raw.sortBy && raw.sortBy !== 'newest'),
+        raw.categoryId ||
+        raw.brandId ||
+        raw.gender ||
+        raw.availability ||
+        raw.discountOnly ||
+        raw.isFeatured ||
+        raw.isOnSale ||
+        raw.inStock ||
+        priceChanged ||
+        (raw.sortBy && raw.sortBy !== 'newest')
     );
   });
 
@@ -172,7 +171,10 @@ export class ShopComponent implements OnInit {
 
   onMinInputChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    let value = Math.max(this.PRICE_MIN, Math.min(Number(input.value) || this.PRICE_MIN, this.PRICE_MAX));
+    let value = Math.max(
+      this.PRICE_MIN,
+      Math.min(Number(input.value) || this.PRICE_MIN, this.PRICE_MAX)
+    );
 
     if (value > this.priceMax() - this.PRICE_STEP) {
       value = this.priceMax() - this.PRICE_STEP;
@@ -186,7 +188,10 @@ export class ShopComponent implements OnInit {
 
   onMaxInputChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    let value = Math.max(this.PRICE_MIN, Math.min(Number(input.value) || this.PRICE_MAX, this.PRICE_MAX));
+    let value = Math.max(
+      this.PRICE_MIN,
+      Math.min(Number(input.value) || this.PRICE_MAX, this.PRICE_MAX)
+    );
 
     if (value < this.priceMin() + this.PRICE_STEP) {
       value = this.priceMin() + this.PRICE_STEP;
@@ -221,10 +226,10 @@ export class ShopComponent implements OnInit {
         raw.availability === 'inStock'
           ? true
           : raw.availability === 'outOfStock'
-            ? false
-            : raw.inStock
-              ? true
-              : undefined,
+          ? false
+          : raw.inStock
+          ? true
+          : undefined,
       discountOnly: raw.discountOnly || undefined,
       isFeatured: raw.isFeatured || undefined,
       isOnSale: raw.isOnSale || undefined,
@@ -235,7 +240,7 @@ export class ShopComponent implements OnInit {
       .getProducts(query)
       .pipe(
         finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (response) => {
@@ -269,9 +274,10 @@ export class ShopComponent implements OnInit {
     }
 
     return items.filter((product) => {
-      const effectivePrice = product.discountPrice != null && product.discountPrice < product.price
-        ? product.discountPrice
-        : product.price;
+      const effectivePrice =
+        product.discountPrice != null && product.discountPrice < product.price
+          ? product.discountPrice
+          : product.price;
       return effectivePrice >= min && effectivePrice <= max;
     });
   }
@@ -282,7 +288,7 @@ export class ShopComponent implements OnInit {
       .getCategories()
       .pipe(
         finalize(() => this.categoriesLoading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (response) => this.categories.set(response.value ?? []),
@@ -296,7 +302,7 @@ export class ShopComponent implements OnInit {
       .getBrands()
       .pipe(
         finalize(() => this.brandsLoading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (brands) => this.brands.set(brands),
@@ -388,7 +394,7 @@ export class ShopComponent implements OnInit {
             return next;
           });
         }),
-        takeUntilDestroyed(this.destroyRef),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: () => this.toast.success('Added to cart'),
