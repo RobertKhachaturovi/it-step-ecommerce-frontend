@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrandInitialsPipe } from '../../../../shared/pipes/brand-initials.pipe';
+import { RevealOnScrollDirective } from '../../../../shared/directives/reveal-on-scroll.directive';
 import { BrandService } from '../../../../core/services/brand.service';
 import { Brand } from '../../../../core/models/brand.models';
 import { trackByIndex } from '../../../../core/utils/track-by.util';
@@ -15,7 +16,7 @@ import { trackByIndex } from '../../../../core/utils/track-by.util';
 @Component({
   selector: 'app-brands-strip',
   standalone: true,
-  imports: [BrandInitialsPipe],
+  imports: [BrandInitialsPipe, RevealOnScrollDirective],
   templateUrl: './brands-strip.component.html',
   styleUrl: './brands-strip.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

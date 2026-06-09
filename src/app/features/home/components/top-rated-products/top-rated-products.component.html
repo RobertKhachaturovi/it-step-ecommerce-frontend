@@ -1,5 +1,6 @@
 <section class="top-rated" aria-labelledby="top-rated-heading">
   <div class="top-rated__container">
+
     <header class="top-rated__header">
       <span class="top-rated__label">Curated</span>
       <h2 id="top-rated-heading">Top Rated</h2>
@@ -7,49 +8,52 @@
     </header>
 
     @if (loading()) {
-      <div class="top-rated__loading" aria-busy="true" aria-label="Loading top rated products">
-        @for (_ of [1, 2, 3, 4]; track $index) {
-          <span class="top-rated__skeleton"></span>
-        }
+    <div class="top-rated__grid">
+      @for (_ of [1,2,3,4,5,6,7,8]; track $index) {
+      <div class="top-rated__skeleton-card">
+        <div class="top-rated__skeleton-image"></div>
+        <div class="top-rated__skeleton-line"></div>
+        <div class="top-rated__skeleton-line short"></div>
       </div>
+      }
+    </div>
     } @else if (hasProducts()) {
-      <div class="top-rated__grid">
-        @for (product of products(); track product.id) {
-          <article class="top-rated__card">
-            <a [routerLink]="['/products', product.id]">
-              @if (product.images.length) {
-                <div class="top-rated__image">
-                  <img
-                    [src]="product | productImage"
-                    [alt]="product.name"
-                    width="300"
-                    height="375"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              } @else {
-                <div class="top-rated__image top-rated__image--placeholder">
-                  <span>{{ product.name }}</span>
-                </div>
-              }
 
-              <div class="top-rated__body">
-                <h3>{{ product.name }}</h3>
-                <div class="top-rated__meta">
-                  <p class="top-rated__brand">{{ product.brandName }}</p>
-                  <span class="top-rated__rating">
-                    ★ {{ product.averageRating || 0 | number : '1.1-1' }}
-                  </span>
-                </div>
-                <p class="top-rated__price">
-                  ${{ product.discountPrice ?? product.price | number : '1.0-0' }}
-                </p>
-              </div>
-            </a>
-          </article>
-        }
-      </div>
+    <div class="top-rated__grid">
+      @for (product of products(); track product.id) {
+      <article class="top-rated__card">
+        <a [routerLink]="['/products', product.id]" class="top-rated__link">
+
+          <div class="top-rated__image">
+            <img [src]="product | productImage" [alt]="product.name" loading="lazy" />
+          </div>
+
+          <div class="top-rated__body">
+            <h3 class="top-rated__title">{{ product.name }}</h3>
+
+            <div class="top-rated__meta">
+              <span class="top-rated__brand">{{ product.brandName }}</span>
+
+              <span class="top-rated__rating">
+                ★ {{ product.averageRating || 0 | number:'1.1-1' }}
+              </span>
+            </div>
+
+            <div class="top-rated__price">
+              ${{ (product.discountPrice ?? product.price) | number:'1.0-0' }}
+            </div>
+          </div>
+
+        </a>
+      </article>
+      }
+    </div>
+
+    } @else {
+    <div class="top-rated__empty">
+      No top rated products found.
+    </div>
     }
+
   </div>
 </section>

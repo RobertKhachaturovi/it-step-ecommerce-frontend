@@ -1,12 +1,14 @@
-// Luxury Fashion Store — Hero Section
-$luxury-bg: #0a0a12;
+@use '../../styles/tokens' as *;
+
+// Hero uses home design tokens
+$luxury-bg: $home-bg;
 $luxury-card: rgba(20, 20, 32, 0.55);
-$luxury-text: rgba(255, 255, 255, 0.9);
-$luxury-muted: rgba(255, 255, 255, 0.45);
-$luxury-gold: #c9a84c;
-$luxury-gold-hover: #e8c97a;
-$luxury-border: rgba(255, 255, 255, 0.08);
-$luxury-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$luxury-text: $home-text;
+$luxury-muted: $home-muted;
+$luxury-gold: $home-gold;
+$luxury-gold-hover: $home-gold-light;
+$luxury-border: $home-border;
+$luxury-ease: $home-ease;
 
 .home-hero {
   position: relative;
@@ -225,6 +227,10 @@ $luxury-ease: cubic-bezier(0.22, 1, 0.36, 1);
   &__btn {
     position: relative;
     overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
 
     padding: 0.95rem 1.7rem;
 

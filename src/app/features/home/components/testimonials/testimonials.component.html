@@ -1,0 +1,46 @@
+<section class="home-testimonials" aria-labelledby="testimonials-heading">
+  <div class="home-testimonials__container" appReveal>
+    <header class="home-section__header">
+      <span class="home-section__eyebrow">Reviews</span>
+      <h2 id="testimonials-heading" class="home-section__title">What Clients Say</h2>
+      <p class="home-section__subtitle">Trusted by style-conscious shoppers worldwide.</p>
+    </header>
+
+    <div class="home-testimonials__slider">
+      @for (item of testimonials; track item.author; let i = $index) {
+        <blockquote
+          class="home-testimonials__slide"
+          [class.home-testimonials__slide--active]="activeIndex() === i"
+          [attr.aria-hidden]="activeIndex() !== i"
+        >
+          <div class="home-testimonials__stars" aria-label="Rating: {{ item.rating }} out of 5">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <span [class.filled]="star <= item.rating">★</span>
+            }
+          </div>
+          <p class="home-testimonials__quote">"{{ item.quote }}"</p>
+          <footer>
+            <cite class="home-testimonials__author">{{ item.author }}</cite>
+            <span class="home-testimonials__role">{{ item.role }}</span>
+          </footer>
+        </blockquote>
+      }
+    </div>
+
+    <div class="home-testimonials__controls">
+      <button type="button" class="home-testimonials__nav" (click)="prev()" aria-label="Previous review">←</button>
+      <div class="home-testimonials__dots">
+        @for (item of testimonials; track item.author; let i = $index) {
+          <button
+            type="button"
+            class="home-testimonials__dot"
+            [class.home-testimonials__dot--active]="activeIndex() === i"
+            (click)="goTo(i)"
+            [attr.aria-label]="'Go to review ' + (i + 1)"
+          ></button>
+        }
+      </div>
+      <button type="button" class="home-testimonials__nav" (click)="next()" aria-label="Next review">→</button>
+    </div>
+  </div>
+</section>

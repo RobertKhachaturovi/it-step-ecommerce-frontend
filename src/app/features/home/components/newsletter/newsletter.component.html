@@ -1,0 +1,33 @@
+<section class="home-newsletter" aria-labelledby="newsletter-heading">
+  <div class="home-newsletter__container" appReveal variant="fade">
+    <div class="home-newsletter__card">
+      <header class="home-newsletter__header">
+        <span class="home-section__eyebrow">Stay Updated</span>
+        <h2 id="newsletter-heading" class="home-section__title">Join Our Newsletter</h2>
+        <p class="home-section__subtitle">
+          Be first to know about new drops, exclusive offers, and style inspiration.
+        </p>
+      </header>
+
+      <form class="home-newsletter__form" [formGroup]="form" (ngSubmit)="submit()">
+        <label class="visually-hidden" for="newsletter-email">Email address</label>
+        <input
+          id="newsletter-email"
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+        />
+        <button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Subscribing…' : 'Subscribe' }}
+        </button>
+      </form>
+
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="home-newsletter__error">Please enter a valid email address.</p>
+      }
+
+      <p class="home-newsletter__note">No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+</section>

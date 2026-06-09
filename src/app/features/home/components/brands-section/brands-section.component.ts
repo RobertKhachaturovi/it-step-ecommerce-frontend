@@ -4,7 +4,7 @@ import { catchError, map, of, startWith, switchMap, timer } from 'rxjs';
 import { Brand } from '../../../../core/models/brand.models';
 import { BrandService } from '../../../../core/services/brand.service';
 
-interface BrandsSectionViewModel {
+interface VM {
   brands: Brand[];
   loading: boolean;
   error: string | null;
@@ -19,45 +19,45 @@ interface BrandsSectionViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BrandsSectionComponent {
-  private readonly brandService = inject(BrandService);
-  private readonly refreshIntervalMs = 30000;
+  private brandService = inject(BrandService);
 
-  readonly vm$ = timer(0, this.refreshIntervalMs).pipe(
+  readonly vm$ = timer(0, 30000).pipe(
     switchMap(() =>
       this.brandService.getBrands().pipe(
-        map((brands): BrandsSectionViewModel => ({
-          brands,
-          loading: false,
-          error: null,
-        })),
+        map(
+          (brands): VM => ({
+            brands,
+            loading: false,
+            error: null,
+          })
+        ),
         catchError(() =>
           of({
             brands: [],
             loading: false,
             error: 'Unable to load brands right now.',
-          } as BrandsSectionViewModel),
-        ),
-      ),
+          })
+        )
+      )
     ),
     startWith({
       brands: [],
       loading: true,
       error: null,
-    } as BrandsSectionViewModel),
+    } as VM)
   );
 
   getInitials(name: string): string {
-    const initials = name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join('');
-
-    return initials || 'BR';
+    return (
+      name
+        .split(' ')
+        .slice(0, 2)
+        .map((n) => n[0]?.toUpperCase())
+        .join('') || 'BR'
+    );
   }
 
-  trackByBrandId(_: number, brand: Brand): number {
-    return brand.id;
+  trackByBrandId(_: number, b: Brand) {
+    return b.id;
   }
 }

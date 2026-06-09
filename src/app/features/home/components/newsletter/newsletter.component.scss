@@ -1,0 +1,122 @@
+@use '../../styles/tokens' as *;
+
+.home-newsletter {
+  padding: clamp(3rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2rem) clamp(4rem, 8vw, 6rem);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 100%, rgba(201, 168, 76, 0.1), transparent 55%),
+    $home-bg-elevated;
+
+  &__container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  &__card {
+    @include home-glass-card;
+    padding: clamp(2rem, 4vw, 2.75rem);
+    border-radius: 1.5rem;
+    border-color: $home-border-gold;
+    text-align: center;
+  }
+
+  &__header {
+    @include home-section-header;
+    margin-bottom: 1.5rem;
+  }
+
+  &__form {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid $home-border;
+    background: rgba(8, 8, 14, 0.8);
+    transition: border-color 0.28s $home-ease, box-shadow 0.28s $home-ease;
+
+    &:focus-within {
+      border-color: $home-border-gold;
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0.75rem 1rem;
+      color: $home-text;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+      }
+    }
+
+    button {
+      flex-shrink: 0;
+      padding: 0.75rem 1.35rem;
+      border: none;
+      border-radius: 999px;
+      background: $home-gold;
+      color: $home-bg;
+      font-family: inherit;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.28s $home-ease, transform 0.28s $home-ease;
+
+      &:hover:not(:disabled) {
+        background: $home-gold-light;
+        transform: translateY(-1px);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__error {
+    margin: 0.65rem 0 0;
+    font-size: 0.72rem;
+    color: #fca5a5;
+  }
+
+  &__note {
+    margin: 1rem 0 0;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: $home-muted;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .home-newsletter__form {
+    flex-direction: column;
+    border-radius: 1rem;
+    padding: 0.5rem;
+
+    button {
+      width: 100%;
+    }
+  }
+}

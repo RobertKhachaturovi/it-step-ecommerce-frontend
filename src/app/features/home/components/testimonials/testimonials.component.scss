@@ -1,0 +1,131 @@
+@use '../../styles/tokens' as *;
+
+.home-testimonials {
+  padding: clamp(3.5rem, 7vw, 5rem) clamp(1rem, 3vw, 2rem);
+  background: $home-bg;
+
+  &__container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  @include home-section-header;
+
+  &__slider {
+    position: relative;
+    min-height: 220px;
+    margin-bottom: 1.5rem;
+  }
+
+  &__slide {
+    @include home-glass-card;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 2rem 1.75rem;
+    border-radius: 1.25rem;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+    transition:
+      opacity 0.5s $home-ease,
+      transform 0.5s $home-ease;
+    pointer-events: none;
+
+    &--active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      border-color: $home-border-gold;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  &__stars {
+    display: flex;
+    justify-content: center;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+
+    span {
+      color: rgba(255, 255, 255, 0.2);
+
+      &.filled {
+        color: $home-gold-light;
+      }
+    }
+  }
+
+  &__quote {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: $home-subtle;
+    font-style: italic;
+  }
+
+  &__author {
+    display: block;
+    font-style: normal;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: $home-text;
+  }
+
+  &__role {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $home-muted;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  &__nav {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid $home-border-gold;
+    background: $home-gold-dim;
+    color: $home-gold-light;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.28s $home-ease;
+
+    &:hover {
+      background: rgba(201, 168, 76, 0.22);
+      transform: scale(1.05);
+    }
+  }
+
+  &__dots {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: all 0.28s $home-ease;
+
+    &--active {
+      background: $home-gold;
+      transform: scale(1.2);
+      box-shadow: 0 0 12px $home-gold-glow;
+    }
+  }
+}

@@ -1,0 +1,100 @@
+// Premium home design tokens
+$home-bg: #07070f;
+$home-bg-elevated: #0b0b14;
+$home-bg-card: rgba(18, 18, 30, 0.72);
+$home-text: rgba(255, 255, 255, 0.94);
+$home-muted: rgba(255, 255, 255, 0.52);
+$home-subtle: rgba(255, 255, 255, 0.68);
+$home-gold: #c9a84c;
+$home-gold-light: #e8c97a;
+$home-gold-dim: rgba(201, 168, 76, 0.12);
+$home-gold-glow: rgba(201, 168, 76, 0.24);
+$home-border: rgba(255, 255, 255, 0.08);
+$home-border-gold: rgba(201, 168, 76, 0.32);
+$home-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$home-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+$home-max-width: 1240px;
+
+@mixin home-section-glow($position: top) {
+  @if $position == top {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201, 168, 76, 0.09), transparent 55%),
+      $home-bg-elevated;
+  } @else {
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 110%, rgba(201, 168, 76, 0.07), transparent 50%),
+      $home-bg;
+  }
+}
+
+@mixin home-glass-card {
+  background: $home-bg-card;
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  border: 1px solid $home-border;
+}
+
+@mixin home-section-header {
+  text-align: center;
+  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+
+  .home-section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.28rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid $home-border-gold;
+    background: $home-gold-dim;
+    color: $home-gold-light;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .home-section__title {
+    margin: 0;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $home-text;
+  }
+
+  .home-section__subtitle {
+    margin: 0.65rem auto 0;
+    max-width: 540px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: $home-muted;
+  }
+}
+
+@mixin home-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  border: none;
+  background: $home-gold;
+  color: $home-bg;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 28px $home-gold-glow;
+  transition: transform 0.3s $home-ease, background 0.3s $home-ease, box-shadow 0.3s $home-ease;
+
+  &:hover {
+    background: $home-gold-light;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 36px rgba(201, 168, 76, 0.35);
+  }
+}

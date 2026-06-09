@@ -1,13 +1,81 @@
+@use '../../styles/tokens' as *;
+
 :host {
   display: block;
-  background: #090912;
+  background: $home-bg;
+  color: $home-text;
+  font-family: 'Montserrat', sans-serif;
 }
 
-.home-defer-placeholder {
-  min-height: 120px;
-  background: linear-gradient(180deg, rgba(8, 8, 14, 0.98), #0b0b14);
+.home-page {
+  position: relative;
+  overflow-x: hidden;
+
+  > * + * {
+    position: relative;
+  }
+
+  > * + *::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90%, 600px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.2), transparent);
+    pointer-events: none;
+  }
+}
+
+.home-page__placeholder {
+  min-height: 140px;
+  background: linear-gradient(180deg, $home-bg-elevated, $home-bg);
+
+  &--medium {
+    min-height: 280px;
+  }
 
   &--tall {
-    min-height: 420px;
+    min-height: 480px;
+  }
+}
+
+// Scroll reveal animations (global within home)
+.reveal {
+  opacity: 0;
+  transition:
+    opacity 0.75s $home-ease,
+    transform 0.75s $home-ease;
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+
+  &--up {
+    transform: translateY(32px);
+  }
+
+  &--fade {
+    transform: none;
+  }
+
+  &--scale {
+    transform: scale(0.97);
+  }
+
+  &--visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .home-page > * + *::before {
+    display: none;
   }
 }

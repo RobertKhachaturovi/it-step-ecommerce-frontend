@@ -1,0 +1,88 @@
+<section
+  class="home-products"
+  [class.home-products--alt]="variant() === 'alt'"
+  [attr.id]="sectionId() || null"
+  [attr.aria-labelledby]="sectionId() ? sectionId() + '-heading' : null"
+>
+  <div class="home-products__container" appReveal>
+    <header class="home-section__header">
+      <span class="home-section__eyebrow">{{ eyebrow() }}</span>
+      <h2 class="home-section__title" [id]="sectionId() ? sectionId() + '-heading' : null">
+        {{ title() }}
+      </h2>
+      @if (subtitle()) {
+        <p class="home-section__subtitle">{{ subtitle() }}</p>
+      }
+    </header>
+
+    @if (loading()) {
+      <div class="home-products__grid" aria-busy="true">
+        @for (_ of [1, 2, 3, 4]; track $index) {
+          <div class="home-products__skeleton"></div>
+        }
+      </div>
+    } @else if (hasProducts()) {
+      <div class="home-products__grid">
+        @for (product of products(); track product.id; let i = $index) {
+          <article
+            class="home-products__card"
+            appReveal
+            [delay]="i * 80"
+          >
+            <a class="home-products__link" [routerLink]="['/products', product.id]">
+              <div class="home-products__media">
+                <img
+                  [src]="product | productImage"
+                  [alt]="product.name"
+                  width="300"
+                  height="375"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="home-products__overlay" aria-hidden="true"></div>
+                @if (product.isOnSale && product.discountPrice) {
+                  <span class="home-products__tag">Sale</span>
+                }
+              </div>
+              <div class="home-products__body">
+                @if (product.brandName) {
+                  <span class="home-products__brand">{{ product.brandName }}</span>
+                }
+                <h3 class="home-products__name">{{ product.name }}</h3>
+                <div class="home-products__meta">
+                  <span class="home-products__price">${{ displayPrice(product) | number : '1.0-0' }}</span>
+                  <span class="home-products__rating">★ {{ product.averageRating || 0 | number : '1.1-1' }}</span>
+                </div>
+              </div>
+            </a>
+            @if (showAddToCart()) {
+              <button
+                type="button"
+                class="home-products__cart-btn"
+                [class.home-products__cart-btn--disabled]="!isInStock(product)"
+                (click)="addToCart(product, $event)"
+                [disabled]="!isInStock(product) || addingIds().has(product.id)"
+              >
+                @if (!isInStock(product)) {
+                  Out of Stock
+                } @else if (addingIds().has(product.id)) {
+                  Adding…
+                } @else {
+                  Quick Add
+                }
+              </button>
+            }
+          </article>
+        }
+      </div>
+
+      @if (viewAllLink()) {
+        <div class="home-products__footer" appReveal [delay]="200">
+          <a class="home-products__view-all" [routerLink]="viewAllLink()!">View All →</a>
+        </div>
+      }
+    } @else {
+      <p class="home-products__empty">No products available right now.</p>
+    }
+  </div>
+</section>
