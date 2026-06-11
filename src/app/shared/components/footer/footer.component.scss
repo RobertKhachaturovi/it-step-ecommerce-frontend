@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 // Design System Variables
 $footer-background: #0a0a12;
 $footer-glass: rgba(255, 255, 255, 0.03);
@@ -9,7 +11,7 @@ $footer-border: rgba(255, 255, 255, 0.08);
 
 .footer {
   position: relative;
-  background: linear-gradient(180deg, $footer-background, darken($footer-background, 4%));
+  background: linear-gradient(180deg, $footer-background, color.adjust($footer-background, $lightness: -4%));
   border-top: 1px solid $footer-border;
   padding: 2.5rem 0;
   width: 100%;

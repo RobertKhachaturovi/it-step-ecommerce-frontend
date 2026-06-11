@@ -52,5 +52,5 @@ export class TopRatedProductsComponent implements OnInit {
           this.products.set([]);
         },
       });
-  }2
+  }
 }
