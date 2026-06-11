@@ -1,0 +1,31 @@
+<section class="featured-categories" appRevealOnScroll>
+  <div class="featured-categories__container">
+    <div class="featured-categories__header">
+      <span class="featured-categories__eyebrow">Collections</span>
+      <h2 class="featured-categories__title">Shop by Category</h2>
+      <p class="featured-categories__subtitle">
+        Explore our curated collections, designed for those who appreciate the finer details.
+      </p>
+    </div>
+
+    <div class="featured-categories__grid">
+      @for (category of categories; track trackByCategoryName($index, category)) {
+        <a [href]="category.link" class="featured-categories__card">
+          <div class="featured-categories__card-image">
+            <div class="featured-categories__card-placeholder">
+              <span class="featured-categories__card-icon">✦</span>
+            </div>
+          </div>
+          <div class="featured-categories__card-content">
+            <h3 class="featured-categories__card-title">{{ category.name }}</h3>
+            <p class="featured-categories__card-description">{{ category.description }}</p>
+            <span class="featured-categories__card-link">
+              Explore
+              <span class="featured-categories__card-arrow">→</span>
+            </span>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
