@@ -1,0 +1,38 @@
+<div class="reviews-page">
+  <div class="page-header">
+    <h1>Reviews Management</h1>
+  </div>
+
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading reviews...</p>
+  </div>
+
+  <div *ngIf="error()" class="error-state">
+    <p>{{ error() }}</p>
+    <button (click)="loadReviews()" class="retry-btn">Retry</button>
+  </div>
+
+  <div *ngIf="!isLoading() && reviews().length > 0" class="reviews-grid">
+    <div *ngFor="let review of reviews()" class="review-card">
+      <div class="review-header">
+        <div class="rating">{{ getRatingStars(review.rating) }}</div>
+        <span class="product-name">{{ review.productName || 'Product #' + review.productId }}</span>
+      </div>
+      <div class="review-content">
+        <p class="comment">{{ review.comment || 'No comment provided' }}</p>
+        <div class="review-meta">
+          <span class="user">{{ review.userName || 'User #' + review.userId }}</span>
+          <span class="date">{{ review.createdAt | date:'short' }}</span>
+        </div>
+      </div>
+      <div class="review-actions">
+        <button (click)="deleteReview(review.id)" class="btn-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading() && reviews().length === 0" class="empty-state">
+    <p>No reviews found.</p>
+  </div>
+</div>

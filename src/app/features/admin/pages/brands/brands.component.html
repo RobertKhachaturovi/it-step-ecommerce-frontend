@@ -1,0 +1,91 @@
+<div class="brands-page">
+  <div class="page-header">
+    <h1>Brands Management</h1>
+    <button (click)="showAddForm()" class="btn-primary">+ Add Brand</button>
+  </div>
+
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading brands...</p>
+  </div>
+
+  <div *ngIf="error()" class="error-state">
+    <p>{{ error() }}</p>
+    <button (click)="loadBrands()" class="retry-btn">Retry</button>
+  </div>
+
+  <div *ngIf="showForm()" class="form-overlay">
+    <div class="form-container">
+      <div class="form-header">
+        <h2>{{ editingBrand() ? 'Edit Brand' : 'Add New Brand' }}</h2>
+        <button (click)="hideForm()" class="close-btn">×</button>
+      </div>
+
+      <form [formGroup]="brandForm" (ngSubmit)="onSubmit()" class="brand-form">
+        <div class="form-group">
+          <label for="name">Brand Name *</label>
+          <input 
+            id="name" 
+            type="text" 
+            formControlName="name" 
+            placeholder="Enter brand name"
+          />
+          <div *ngIf="name?.invalid && name?.touched" class="error-text">
+            Brand name is required (min 2 characters)
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="logoUrl">Logo URL</label>
+          <input 
+            id="logoUrl" 
+            type="url" 
+            formControlName="logoUrl" 
+            placeholder="https://example.com/logo.png"
+          />
+          <div *ngIf="logoUrl?.invalid && logoUrl?.touched" class="error-text">
+            Please enter a valid URL
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea 
+            id="description" 
+            formControlName="description" 
+            rows="3"
+            placeholder="Enter brand description"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="isSaving()" class="btn-primary">
+            {{ isSaving() ? 'Saving...' : (editingBrand() ? 'Update Brand' : 'Create Brand') }}
+          </button>
+          <button type="button" (click)="hideForm()" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading() && brands().length > 0" class="brands-grid">
+    <div *ngFor="let brand of brands()" class="brand-card">
+      <div class="brand-logo">
+        <img *ngIf="brand.logoUrl" [src]="brand.logoUrl" [alt]="brand.name" />
+        <div *ngIf="!brand.logoUrl" class="logo-placeholder">{{ brand.name.charAt(0) }}</div>
+      </div>
+      <div class="brand-info">
+        <h3>{{ brand.name }}</h3>
+        <p *ngIf="brand.description">{{ brand.description }}</p>
+      </div>
+      <div class="brand-actions">
+        <button (click)="showEditForm(brand)" class="btn-edit">Edit</button>
+        <button (click)="deleteBrand(brand.id)" class="btn-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading() && brands().length === 0" class="empty-state">
+    <p>No brands found. Click "Add Brand" to create your first brand.</p>
+  </div>
+</div>

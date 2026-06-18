@@ -1,0 +1,229 @@
+<div class="product-form">
+  <div class="page-header">
+    <h1>{{ isEditMode() ? 'Edit Product' : 'Add New Product' }}</h1>
+    <a routerLink="/admin/products" class="btn-secondary">← Back to Products</a>
+  </div>
+
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading product...</p>
+  </div>
+
+  <form *ngIf="!isLoading()" [formGroup]="productForm" (ngSubmit)="onSubmit()" class="form-container">
+    <div *ngIf="error()" class="error-message">
+      {{ error() }}
+    </div>
+
+    <div class="form-grid">
+      <div class="form-section">
+        <h2>Basic Information</h2>
+        
+        <div class="form-group">
+          <label for="name">Product Name *</label>
+          <input 
+            id="name" 
+            type="text" 
+            formControlName="name" 
+            placeholder="Enter product name"
+          />
+          <div *ngIf="name?.invalid && name?.touched" class="error-text">
+            Product name is required (min 3 characters)
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea 
+            id="description" 
+            formControlName="description" 
+            rows="4"
+            placeholder="Enter product description"
+          ></textarea>
+          <div *ngIf="description?.invalid && description?.touched" class="error-text">
+            Description is required (min 10 characters)
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price ($) *</label>
+            <input 
+              id="price" 
+              type="number" 
+              formControlName="price" 
+              step="0.01"
+              placeholder="0.00"
+            />
+            <div *ngIf="price?.invalid && price?.touched" class="error-text">
+              Price is required
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="discountPrice">Discount Price ($)</label>
+            <input 
+              id="discountPrice" 
+              type="number" 
+              formControlName="discountPrice" 
+              step="0.01"
+              placeholder="0.00"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="categoryId">Category *</label>
+            <select id="categoryId" formControlName="categoryId">
+              <option value="">Select category</option>
+              <option *ngFor="let category of categories()" [value]="category.id">
+                {{ category.name }}
+              </option>
+            </select>
+            <div *ngIf="categoryId?.invalid && categoryId?.touched" class="error-text">
+              Category is required
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="brandId">Brand *</label>
+            <input 
+              id="brandId" 
+              type="number" 
+              formControlName="brandId" 
+              placeholder="Enter brand ID"
+            />
+            <div *ngIf="brandId?.invalid && brandId?.touched" class="error-text">
+              Brand ID is required
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="gender">Gender *</label>
+          <select id="gender" formControlName="gender">
+            <option value="">Select gender</option>
+            <option value="Men">Men</option>
+            <option value="Women">Women</option>
+            <option value="Unisex">Unisex</option>
+          </select>
+          <div *ngIf="gender?.invalid && gender?.touched" class="error-text">
+            Gender is required
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2>Inventory & Details</h2>
+
+        <div class="form-group">
+          <label for="stockQuantity">Stock Quantity *</label>
+          <input 
+            id="stockQuantity" 
+            type="number" 
+            formControlName="stockQuantity" 
+            placeholder="0"
+          />
+          <div *ngIf="stockQuantity?.invalid && stockQuantity?.touched" class="error-text">
+            Stock quantity is required
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="material">Material</label>
+            <input 
+              id="material" 
+              type="text" 
+              formControlName="material" 
+              placeholder="e.g., Cotton, Leather"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="country">Country</label>
+            <input 
+              id="country" 
+              type="text" 
+              formControlName="country" 
+              placeholder="e.g., USA, China"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Sizes</label>
+          <div class="tag-input">
+            <input 
+              type="text" 
+              (keyup.enter)="addSize($event)" 
+              placeholder="Add size and press Enter"
+            />
+            <div class="tags">
+              <span *ngFor="let size of productForm.get('sizes')?.value" class="tag">
+                {{ size }}
+                <button type="button" (click)="removeSize(size)" class="tag-remove">×</button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Colors</label>
+          <div class="tag-input">
+            <input 
+              type="text" 
+              (keyup.enter)="addColor($event)" 
+              placeholder="Add color and press Enter"
+            />
+            <div class="tags">
+              <span *ngFor="let color of productForm.get('colors')?.value" class="tag">
+                {{ color }}
+                <button type="button" (click)="removeColor(color)" class="tag-remove">×</button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Images</label>
+          <div class="tag-input">
+            <input 
+              type="text" 
+              (keyup.enter)="addImageUrl($event)" 
+              placeholder="Add image URL and press Enter"
+            />
+            <div class="image-previews">
+              <div *ngFor="let image of productForm.get('images')?.value; let i = index" class="image-preview">
+                <img [src]="image" [alt]="'Product image ' + (i + 1)" />
+                <button type="button" (click)="removeImageUrl(i)" class="image-remove">×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label>
+            <input type="checkbox" formControlName="isFeatured" />
+            Featured Product
+          </label>
+          <label>
+            <input type="checkbox" formControlName="isOnSale" />
+            On Sale
+          </label>
+          <label>
+            <input type="checkbox" formControlName="isInStock" />
+            In Stock
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="isSaving()" class="btn-primary">
+        {{ isSaving() ? 'Saving...' : (isEditMode() ? 'Update Product' : 'Create Product') }}
+      </button>
+      <a routerLink="/admin/products" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>

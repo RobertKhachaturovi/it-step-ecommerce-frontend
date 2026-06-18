@@ -1,0 +1,104 @@
+<div class="dashboard">
+  <div class="dashboard-header">
+    <h1>Dashboard Overview</h1>
+    <p class="subtitle">Welcome back! Here's what's happening with your store today.</p>
+  </div>
+
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading statistics...</p>
+  </div>
+
+  <div *ngIf="error()" class="error-state">
+    <p>{{ error() }}</p>
+    <button (click)="loadStatistics()" class="retry-btn">Retry</button>
+  </div>
+
+  <div *ngIf="statistics() && !isLoading()" class="statistics-grid">
+    <div class="stat-card">
+      <div class="stat-icon products">👕</div>
+      <div class="stat-content">
+        <h3>Total Products</h3>
+        <p class="stat-value">{{ statistics()!.totalProducts }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orders">📦</div>
+      <div class="stat-content">
+        <h3>Total Orders</h3>
+        <p class="stat-value">{{ statistics()!.totalOrders }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon users">👥</div>
+      <div class="stat-content">
+        <h3>Total Users</h3>
+        <p class="stat-value">{{ statistics()!.totalUsers }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon revenue">💰</div>
+      <div class="stat-content">
+        <h3>Total Revenue</h3>
+        <p class="stat-value">${{ statistics()!.totalRevenue.toFixed(2) || '0.00' }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon pending">⏳</div>
+      <div class="stat-content">
+        <h3>Pending Orders</h3>
+        <p class="stat-value">{{ statistics()!.pendingOrders }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon low-stock">⚠️</div>
+      <div class="stat-content">
+        <h3>Low Stock Products</h3>
+        <p class="stat-value">{{ statistics()!.lowStockProducts }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="statistics() && !isLoading()" class="quick-actions">
+    <h2>Quick Navigation</h2>
+    <div class="actions-grid">
+      <a routerLink="/admin/products/create" class="action-card">
+        <span class="action-icon">➕</span>
+        <span>Add New Product</span>
+      </a>
+      <a routerLink="/admin/products" class="action-card">
+        <span class="action-icon">👕</span>
+        <span>All Products</span>
+      </a>
+      <a routerLink="/admin/orders" class="action-card">
+        <span class="action-icon">📋</span>
+        <span>View Orders</span>
+      </a>
+      <a routerLink="/admin/users" class="action-card">
+        <span class="action-icon">👤</span>
+        <span>Manage Users</span>
+      </a>
+      <a routerLink="/admin/brands" class="action-card">
+        <span class="action-icon">🏷️</span>
+        <span>Manage Brands</span>
+      </a>
+      <a routerLink="/admin/categories" class="action-card">
+        <span class="action-icon">📁</span>
+        <span>Categories</span>
+      </a>
+      <a routerLink="/admin/coupons" class="action-card">
+        <span class="action-icon">🎟️</span>
+        <span>Coupons</span>
+      </a>
+      <a routerLink="/admin/reviews" class="action-card">
+        <span class="action-icon">⭐</span>
+        <span>Reviews</span>
+      </a>
+    </div>
+  </div>
+</div>

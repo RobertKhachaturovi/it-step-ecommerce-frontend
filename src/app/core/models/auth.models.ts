@@ -44,3 +44,18 @@ export type AuthResponse = string | {
   refreshToken?: string;
   expiration?: string;
 };
+
+export enum UserRole {
+  Admin = 'Admin',
+  User = 'User'
+}
+
+export interface JwtPayload {
+  sub?: string;
+  email?: string;
+  name?: string;
+  role?: string;
+  exp?: number;
+  iat?: number;
+  [key: string]: any;
+}

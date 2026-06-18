@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { signal, computed } from '@angular/core';
 import { getJwtExpiration, isJwtFormat } from '../utils/auth-response.util';
+import { JwtPayload, UserRole } from '../models/auth.models';
 
 @Injectable({
   providedIn: 'root'
@@ -11,16 +12,20 @@ export class TokenStorageService {
   private readonly TOKEN_KEY = 'auth_token';
   private readonly REFRESH_TOKEN_KEY = 'refresh_token';
   private readonly EXPIRATION_KEY = 'token_expiration';
+  private readonly USER_ROLE_KEY = 'user_role';
 
   private _token = signal<string | null>(null);
   private _refreshToken = signal<string | null>(null);
   private _expiration = signal<string | null>(null);
+  private _userRole = signal<UserRole | null>(null);
   private _initialized = false;
 
   token = computed(() => this._token());
   refreshToken = computed(() => this._refreshToken());
   expiration = computed(() => this._expiration());
+  userRole = computed(() => this._userRole());
   isAuthenticated = computed(() => this.hasValidSession());
+  isAdmin = computed(() => this._userRole() === UserRole.Admin);
 
   constructor() {
     this.restoreSession();
@@ -53,6 +58,18 @@ export class TokenStorageService {
       } else {
         localStorage.removeItem(this.EXPIRATION_KEY);
         this._expiration.set(null);
+      }
+    }
+
+    // Decode and store user role from JWT
+    const role = this.decodeRoleFromToken(storedToken!);
+    if (role) {
+      this._userRole.set(role);
+      localStorage.setItem(this.USER_ROLE_KEY, role);
+    } else {
+      const storedRole = localStorage.getItem(this.USER_ROLE_KEY);
+      if (storedRole && Object.values(UserRole).includes(storedRole as UserRole)) {
+        this._userRole.set(storedRole as UserRole);
       }
     }
 
@@ -111,6 +128,13 @@ export class TokenStorageService {
       this.saveExpiration(expiration);
     }
 
+    // Decode and store user role from the new token
+    const role = this.decodeRoleFromToken(this._token()!);
+    if (role) {
+      this._userRole.set(role);
+      localStorage.setItem(this.USER_ROLE_KEY, role);
+    }
+
     return true;
   }
 
@@ -151,11 +175,13 @@ export class TokenStorageService {
       localStorage.removeItem(this.TOKEN_KEY);
       localStorage.removeItem(this.REFRESH_TOKEN_KEY);
       localStorage.removeItem(this.EXPIRATION_KEY);
+      localStorage.removeItem(this.USER_ROLE_KEY);
     }
 
     this._token.set(null);
     this._refreshToken.set(null);
     this._expiration.set(null);
+    this._userRole.set(null);
   }
 
   isTokenExpired(): boolean {
@@ -196,6 +222,42 @@ export class TokenStorageService {
     }
 
     return !Number.isNaN(new Date(expiration).getTime());
+  }
+
+  private decodeRoleFromToken(token: string): UserRole | null {
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) {
+        return null;
+      }
+
+      const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+      const jwtPayload = decoded as JwtPayload;
+      
+      console.log('Decoded JWT payload:', jwtPayload);
+      
+      // Check for role in different possible claim keys
+      const roleValue = jwtPayload.role || 
+                       jwtPayload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+      
+      console.log('Role value found:', roleValue);
+      
+      if (roleValue) {
+        const role = roleValue.charAt(0).toUpperCase() + roleValue.slice(1).toLowerCase();
+        console.log('Normalized role:', role);
+        if (role === UserRole.Admin || role === UserRole.User) {
+          console.log('Returning role:', role);
+          return role as UserRole;
+        }
+      }
+      
+      // Default to User if no role is specified
+      console.log('Defaulting to User role');
+      return UserRole.User;
+    } catch (error) {
+      console.error('Error decoding role from token:', error);
+      return null;
+    }
   }
 
 }

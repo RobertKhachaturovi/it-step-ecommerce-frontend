@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { publicGuard } from './core/guards/public.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -81,6 +82,69 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/wishlist/pages/wishlist/wishlist.component').then((m) => m.WishlistComponent),
     canActivate: [authGuard]
+  },
+  {
+    path: 'admin',
+    loadComponent: () =>
+      import('./features/admin/layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
+    canActivate: [adminGuard],
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/admin/pages/dashboard/dashboard.component').then((m) => m.AdminDashboardComponent)
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./features/admin/pages/products/products.component').then((m) => m.AdminProductsComponent)
+      },
+      {
+        path: 'products/create',
+        loadComponent: () =>
+          import('./features/admin/pages/products/product-form.component').then((m) => m.ProductFormComponent)
+      },
+      {
+        path: 'products/edit/:id',
+        loadComponent: () =>
+          import('./features/admin/pages/products/product-form.component').then((m) => m.ProductFormComponent)
+      },
+      {
+        path: 'brands',
+        loadComponent: () =>
+          import('./features/admin/pages/brands/brands.component').then((m) => m.AdminBrandsComponent)
+      },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./features/admin/pages/categories/categories.component').then((m) => m.AdminCategoriesComponent)
+      },
+      {
+        path: 'orders',
+        loadComponent: () =>
+          import('./features/admin/pages/orders/orders.component').then((m) => m.AdminOrdersComponent)
+      },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./features/admin/pages/users/users.component').then((m) => m.AdminUsersComponent)
+      },
+      {
+        path: 'coupons',
+        loadComponent: () =>
+          import('./features/admin/pages/coupons/coupons.component').then((m) => m.AdminCouponsComponent)
+      },
+      {
+        path: 'reviews',
+        loadComponent: () =>
+          import('./features/admin/pages/reviews/reviews.component').then((m) => m.AdminReviewsComponent)
+      }
+    ]
   },
   {
     path: '**',

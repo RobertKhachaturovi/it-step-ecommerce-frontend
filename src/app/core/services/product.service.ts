@@ -2,7 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ProductApiResponse, ProductCategoriesApiResponse, ProductsApiResponse } from '../models/product.models';
+import { Product, ProductApiResponse, ProductCategoriesApiResponse, ProductsApiResponse } from '../models/product.models';
+import { ApiResponse } from '../models/auth.models';
 import { HttpRequestCache, HttpSharedCache } from '../http/http-cache.util';
 
 export interface ProductQueryParams {
@@ -66,6 +67,24 @@ export class ProductService {
 
   invalidateProduct(id: number): void {
     this.productByIdCache.invalidate(String(id));
+  }
+
+  // Admin CRUD operations
+  createProduct(product: Partial<Product>): Observable<ProductApiResponse> {
+    this.invalidateProductLists();
+    return this.http.post<ProductApiResponse>(this.apiUrl, product);
+  }
+
+  updateProduct(id: number, product: Partial<Product>): Observable<ProductApiResponse> {
+    this.invalidateProduct(id);
+    this.invalidateProductLists();
+    return this.http.put<ProductApiResponse>(`${this.apiUrl}/${id}`, product);
+  }
+
+  deleteProduct(id: number): Observable<ApiResponse<boolean>> {
+    this.invalidateProduct(id);
+    this.invalidateProductLists();
+    return this.http.delete<ApiResponse<boolean>>(`${this.apiUrl}/${id}`);
   }
 
   private buildParams(query: ProductQueryParams): HttpParams {

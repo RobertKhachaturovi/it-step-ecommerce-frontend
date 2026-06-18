@@ -1,0 +1,50 @@
+<div class="users-page">
+  <div class="page-header">
+    <h1>Users Management</h1>
+  </div>
+
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading users...</p>
+  </div>
+
+  <div *ngIf="error()" class="error-state">
+    <p>{{ error() }}</p>
+    <button (click)="loadUsers()" class="retry-btn">Retry</button>
+  </div>
+
+  <div *ngIf="!isLoading() && users().length > 0" class="users-table-container">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Email</th>
+          <th>Full Name</th>
+          <th>Role</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users()">
+          <td>{{ user.id }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.fullName || 'N/A' }}</td>
+          <td>
+            <span class="role-badge" [class.admin]="user.role === 'Admin'">
+              {{ user.role || 'User' }}
+            </span>
+          </td>
+          <td>{{ user.createdAt | date:'short' }}</td>
+          <td>
+            <button (click)="deleteUser(user.id)" class="btn-delete">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!isLoading() && users().length === 0" class="empty-state">
+    <p>No users found.</p>
+  </div>
+</div>

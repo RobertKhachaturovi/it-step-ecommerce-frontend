@@ -1,0 +1,99 @@
+<div class="coupons-page">
+  <div class="page-header">
+    <h1>Coupons Management</h1>
+    <button (click)="showAddForm()" class="btn-primary">+ Add Coupon</button>
+  </div>
+
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading coupons...</p>
+  </div>
+
+  <div *ngIf="error()" class="error-state">
+    <p>{{ error() }}</p>
+    <button (click)="loadCoupons()" class="retry-btn">Retry</button>
+  </div>
+
+  <div *ngIf="showForm()" class="form-overlay">
+    <div class="form-container">
+      <div class="form-header">
+        <h2>Add New Coupon</h2>
+        <button (click)="hideForm()" class="close-btn">×</button>
+      </div>
+
+      <form [formGroup]="couponForm" (ngSubmit)="onSubmit()" class="coupon-form">
+        <div class="form-group">
+          <label for="code">Coupon Code *</label>
+          <input 
+            id="code" 
+            type="text" 
+            formControlName="code" 
+            placeholder="Enter coupon code (e.g., SUMMER20)"
+            style="text-transform: uppercase;"
+          />
+          <div *ngIf="code?.invalid && code?.touched" class="error-text">
+            Coupon code is required (3-20 characters)
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="discountPercentage">Discount Percentage (%) *</label>
+          <input 
+            id="discountPercentage" 
+            type="number" 
+            formControlName="discountPercentage" 
+            placeholder="Enter discount percentage (1-100)"
+            min="1"
+            max="100"
+          />
+          <div *ngIf="discountPercentage?.invalid && discountPercentage?.touched" class="error-text">
+            Discount percentage is required (1-100)
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="expiryDate">Expiry Date *</label>
+          <input 
+            id="expiryDate" 
+            type="date" 
+            formControlName="expiryDate"
+          />
+          <div *ngIf="expiryDate?.invalid && expiryDate?.touched" class="error-text">
+            Expiry date is required
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="isSaving()" class="btn-primary">
+            {{ isSaving() ? 'Saving...' : 'Create Coupon' }}
+          </button>
+          <button type="button" (click)="hideForm()" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading() && coupons().length > 0" class="coupons-grid">
+    <div *ngFor="let coupon of coupons()" class="coupon-card">
+      <div class="coupon-header">
+        <h3>{{ coupon.code }}</h3>
+        <span class="discount-badge">{{ coupon.discountPercentage }}% OFF</span>
+      </div>
+      <div class="coupon-details">
+        <p><strong>Expiry Date:</strong> {{ coupon.expiryDate | date:'medium' }}</p>
+        <p><strong>Status:</strong> 
+          <span [class]="coupon.isActive ? 'active' : 'inactive'">
+            {{ coupon.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </p>
+      </div>
+      <div class="coupon-actions">
+        <button (click)="deleteCoupon(coupon.id)" class="btn-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading() && coupons().length === 0" class="empty-state">
+    <p>No coupons found. Click "Add Coupon" to create your first coupon.</p>
+  </div>
+</div>

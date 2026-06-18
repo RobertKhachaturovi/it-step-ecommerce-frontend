@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Brand, BrandsApiResponse } from '../models/brand.models';
+import { ApiResponse } from '../models/auth.models';
 import { HttpSharedCache } from '../http/http-cache.util';
 
 @Injectable({
@@ -27,5 +28,25 @@ export class BrandService {
         tap((brands) => this._brands.set(brands))
       )
     );
+  }
+
+  // Admin CRUD operations
+  createBrand(brand: Partial<Brand>): Observable<ApiResponse<number>> {
+    this.sharedCache.invalidate('brands');
+    return this.http.post<ApiResponse<number>>(this.apiUrl, brand);
+  }
+
+  updateBrand(id: number, brand: Partial<Brand>): Observable<ApiResponse<boolean>> {
+    this.sharedCache.invalidate('brands');
+    return this.http.put<ApiResponse<boolean>>(`${this.apiUrl}/${id}`, brand);
+  }
+
+  deleteBrand(id: number): Observable<ApiResponse<boolean>> {
+    this.sharedCache.invalidate('brands');
+    return this.http.delete<ApiResponse<boolean>>(`${this.apiUrl}/${id}`);
+  }
+
+  getBrand(id: number): Observable<ApiResponse<Brand>> {
+    return this.http.get<ApiResponse<Brand>>(`${this.apiUrl}/${id}`);
   }
 }

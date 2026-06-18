@@ -9,6 +9,6 @@ import { resolveProductImage } from '../../core/utils/product-image.util';
 })
 export class ProductImagePipe implements PipeTransform {
   transform(product: Product | null | undefined): string {
-    return resolveProductImage(product?.images);
+    return resolveProductImage(product?.images, product as unknown as Record<string, unknown>);
   }
 }

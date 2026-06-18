@@ -92,8 +92,15 @@ export class LoginComponent {
 
         this.toastService.success('Login successful!');
 
-        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/home';
-        this.router.navigate([returnUrl]);
+        // Redirect based on user role
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+        if (returnUrl) {
+          this.router.navigate([returnUrl]);
+        } else if (this.tokenStorage.isAdmin()) {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/home']);
+        }
       },
       error: (error) => {
         console.error('Login error:', error);

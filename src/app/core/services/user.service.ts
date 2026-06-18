@@ -8,6 +8,7 @@ import {
   UserActionResponse,
   UserProfile
 } from '../models/user.models';
+import { ApiResponse } from '../models/auth.models';
 import { HttpRequestCache } from '../http/http-cache.util';
 
 @Injectable({
@@ -40,5 +41,15 @@ export class UserService {
 
   invalidateProfileCache(): void {
     this.profileCache.invalidate('profile');
+  }
+
+  // Admin operations
+  getAllUsers(): Observable<any> {
+    // Try the dedicated admin endpoint for all users
+    return this.http.get<any>(`${environment.apiUrl}/Admin/users`);
+  }
+
+  deleteUser(id: number): Observable<ApiResponse<boolean>> {
+    return this.http.delete<ApiResponse<boolean>>(`${this.apiUrl}/${id}`);
   }
 }
