@@ -45,8 +45,7 @@ export class UserService {
 
   // Admin operations
   getAllUsers(): Observable<any> {
-    // Try the dedicated admin endpoint for all users
-    return this.http.get<any>(`${environment.apiUrl}/Admin/users`);
+    return this.http.get<any>(`${environment.apiUrl}/Users`);
   }
 
   deleteUser(id: number): Observable<ApiResponse<boolean>> {
